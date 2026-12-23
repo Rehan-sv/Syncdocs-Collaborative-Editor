@@ -55,6 +55,8 @@ export interface ProjectSummary {
   edgeCount: number;
   online: number;
   sample: boolean;
+  mine: boolean;
+  owned: boolean;
   preview: { x: number; y: number; w: number; h: number }[];
 }
 

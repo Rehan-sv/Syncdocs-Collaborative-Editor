@@ -15,6 +15,10 @@ export function getIdentity(): Identity {
     const raw = sessionStorage.getItem(KEY);
     if (raw) return JSON.parse(raw);
   } catch { /* ignore */ }
+  return newGuest();
+}
+
+export function newGuest(): Identity {
   const id = { name: `${pick(ADJ)} ${pick(ANIMAL)}`, color: pick(COLORS) };
   sessionStorage.setItem(KEY, JSON.stringify(id));
   return id;

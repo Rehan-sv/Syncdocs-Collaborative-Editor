@@ -7,6 +7,10 @@ import type { Collaborator, Project } from '../types';
 import { useCollaboration } from './useCollaboration';
 
 const REMOTE = Symbol('remote');
+/** Origin for content an editor fills in by itself, which is not this person's edit. */
+export const SEED = Symbol('seed');
+/** Matches every origin except the two above. Yjs also looks up an origin's constructor. */
+class LocalOrigins extends Set<unknown> { override has(o: unknown) { return o !== REMOTE && o !== SEED && o !== Symbol; } }
 
 interface Handlers {
   onProject: (p: Project) => void;
@@ -20,7 +24,7 @@ interface Handlers {
  * offline stay in the local document and are sent, as a diff, once the room is rejoined.
  */
 export function useYDoc(id: string, identity: Identity, handlers: Handlers) {
-  const [session, setSession] = useState<{ doc: Y.Doc; awareness: Awareness } | null>(null);
+  const [session, setSession] = useState<{ doc: Y.Doc; awareness: Awareness; mine: Y.UndoManager } | null>(null);
   const [ready, setReady] = useState(false);
   const live = useRef<typeof session>(null);
   const synced = useRef(false);
@@ -31,7 +35,9 @@ export function useYDoc(id: string, identity: Identity, handlers: Handlers) {
     const socket = getSocket();
     const doc = new Y.Doc();
     const awareness = new Awareness(doc);
-    live.current = { doc, awareness };
+    // Everything this person changed since opening or saving, as one step that can be taken back
+    const mine = new Y.UndoManager(doc, { captureTimeout: Infinity, trackedOrigins: new LocalOrigins() });
+    live.current = { doc, awareness, mine };
     synced.current = false;
     setSession(live.current);
 
@@ -67,6 +73,7 @@ export function useYDoc(id: string, identity: Identity, handlers: Handlers) {
       socket.off('user:left', onLeft);
       socket.off('disconnect', onDisconnect);
       awareness.destroy();
+      mine.destroy();
       doc.destroy();
     };
   }, [id]);

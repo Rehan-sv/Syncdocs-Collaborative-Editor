@@ -8,7 +8,9 @@ import { Loader2 } from 'lucide-react';
 import type { Collaborator, DiagramType, ElementPatch, NodeKind, RelKind, UmlEdge, UmlEdgeData, UmlNode, UmlNodeData } from '../types';
 import { useCollaboration } from '../hooks/useCollaboration';
 import { getIdentity, saveIdentity } from '../lib/identity';
-import { forget, remember } from '../lib/recent';
+import { auth, signedIn } from '../lib/auth';
+import { MyChanges } from '../lib/myChanges';
+import { forget, fresh, remember } from '../lib/recent';
 import { navigate } from '../lib/router';
 import { DEFAULT_REL, findElement } from '../lib/uml';
 import { uid } from '../lib/uid';
@@ -18,6 +20,7 @@ import { EditorContext } from '../components/editor/EditorContext';
 import { Palette, DND_MIME } from '../components/editor/Palette';
 import { PropertiesPanel } from '../components/editor/PropertiesPanel';
 import { TopBar } from '../components/editor/TopBar';
+import { LeaveGuard, saveNow } from '../components/editor/LeaveGuard';
 import { ShareModal } from '../components/editor/ShareModal';
 import { ZoomBar } from '../components/editor/ZoomBar';
 import { Cursors } from '../components/editor/Cursors';
@@ -64,6 +67,7 @@ function Editor({ id }: { id: string }) {
   const [showRight, setShowRight] = useState(wide);
   const fitted = useRef(false);
   const wrapper = useRef<HTMLDivElement>(null);
+  const [mine] = useState(() => new MyChanges());
 
   /* ---------------- remote → local ---------------- */
   const collab = useCollaboration(id, identity, {
@@ -73,25 +77,28 @@ function Editor({ id }: { id: string }) {
       setMeta({ name: p.name, type });
       setNodes(p.nodes);
       setEdges(p.edges);
+      mine.snapshot(p);
       if (!fitted.current) {
         fitted.current = true;
         setActiveRel(DEFAULT_REL[type]);
         setTimeout(() => rf.fitView({ padding: 0.25, duration: 400, maxZoom: 1.1 }), 60);
       }
     },
-    onRename: (name) => setMeta((m) => m && { ...m, name }),
-    onNodeAdd: (node) => setNodes((ns) => [...ns.filter((n) => n.id !== node.id), node]),
-    onNodeUpdate: (nid, patch) => setNodes((ns) => ns.map((n) => (n.id === nid ? mergeNode(n, patch) : n))),
+    onRename: (name) => { mine.theirName(name); setMeta((m) => m && { ...m, name }); },
+    onNodeAdd: (node) => { mine.theirNode(node); setNodes((ns) => [...ns.filter((n) => n.id !== node.id), node]); },
+    onNodeUpdate: (nid, patch) => { mine.theirNodePatch(nid, patch); setNodes((ns) => ns.map((n) => (n.id === nid ? mergeNode(n, patch) : n))); },
     onNodeRemove: (nid) => {
+      mine.theirNodeRemoval(nid);
       setNodes((ns) => ns.filter((n) => n.id !== nid));
       setEdges((es) => es.filter((e) => e.source !== nid && e.target !== nid));
     },
-    onEdgeAdd: (edge) => setEdges((es) => [...es.filter((e) => e.id !== edge.id), edge]),
-    onEdgeUpdate: (eid, patch) => setEdges((es) => es.map((e) => (e.id === eid ? { ...e, data: { ...e.data!, ...(patch.data as Partial<UmlEdgeData>) } } : e))),
-    onEdgeRemove: (eid) => setEdges((es) => es.filter((e) => e.id !== eid)),
-    onDeleted: () => { forget(id); push('This diagram was deleted', 'warn'); navigate('/'); },
+    onEdgeAdd: (edge) => { mine.theirEdge(edge); setEdges((es) => [...es.filter((e) => e.id !== edge.id), edge]); },
+    onEdgeUpdate: (eid, patch) => { mine.theirEdgePatch(eid, patch); setEdges((es) => es.map((e) => (e.id === eid ? { ...e, data: { ...e.data!, ...(patch.data as Partial<UmlEdgeData>) } } : e))); },
+    onEdgeRemove: (eid) => { mine.theirEdgeRemoval(eid); setEdges((es) => es.filter((e) => e.id !== eid)); },
+    onDeleted: () => { forget(id); push('This diagram was deleted', 'warn'); navigate('/', true); },
   });
-  const { emit } = collab;
+  const { emit: send } = collab;
+  const emit = useCallback((event: string, payload: unknown) => { mine.mine(event, payload); send(event, payload); }, [mine, send]);
 
   /* ---------------- local → remote ---------------- */
   const lastSent = useRef<Record<string, number>>({});
@@ -200,8 +207,9 @@ function Editor({ id }: { id: string }) {
 
   /* ---------------- top bar actions ---------------- */
   const rename = (name: string) => { setMeta((m) => m && { ...m, name }); emit('project:rename', { name }); };
-  const renameSelf = (name: string) => { const idn = { ...identity, name }; setIdentity(idn); saveIdentity(idn); emit('user:update', { name }); };
-  const save = () => emit('project:save', null, (r: { ok: boolean }) => push(r?.ok ? 'Saved · all changes are synced' : 'Could not save', r?.ok ? 'ok' : 'warn'));
+  const renameSelf = (name: string) => { const idn = { ...identity, name }; setIdentity(idn); saveIdentity(idn); emit('user:update', { name }); if (signedIn()) auth.update({ name }).catch(() => {}); };
+  const onSaved = () => { mine.saved({ name: meta?.name ?? '', nodes: nodes.map(serializeNode), edges: edges.map(serializeEdge) }); fresh.remove(id); };
+  const save = async () => { const ok = await saveNow(); if (ok) onSaved(); push(ok ? 'Saved · all changes are synced' : 'Could not save', ok ? 'ok' : 'warn'); };
   const exportJson = () => {
     const blob = new Blob([JSON.stringify({ name: meta?.name, type: meta?.type, nodes: nodes.map(serializeNode), edges: edges.map(serializeEdge) }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -217,7 +225,7 @@ function Editor({ id }: { id: string }) {
       <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
         <div className="text-xl font-semibold text-white">Diagram not found</div>
         <p className="text-slate-400">Room “{id}” doesn’t exist, or it was deleted.</p>
-        <button onClick={() => navigate('/')} className="rounded-lg bg-violet-600 px-4 py-2 text-white">Back to dashboard</button>
+        <button onClick={() => navigate('/', true)} className="rounded-lg bg-violet-600 px-4 py-2 text-white">Back to dashboard</button>
       </div>
     );
   }
@@ -289,6 +297,8 @@ function Editor({ id }: { id: string }) {
           )}
         </div>
         {share && <ShareModal roomId={id} onClose={() => setShare(false)} />}
+        {meta && <LeaveGuard id={id} name={meta.name} online={collab.status === 'connected'} shared={users.some((u) => u.id !== collab.selfId)}
+          changed={() => mine.any} onSaved={onSaved} discard={() => mine.discard(send)} push={push} />}
         <Toasts toasts={toasts} />
       </div>
     </EditorContext.Provider>

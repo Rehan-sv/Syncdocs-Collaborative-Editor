@@ -17,6 +17,7 @@ import { markdown } from '@codemirror/lang-markdown';
 import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next';
 import * as Y from 'yjs';
 import { useYMap } from '../../hooks/useYMap';
+import { RunButton, RunPanel, useRunner } from './RunPanel';
 import { download, selectClass, Toolbar, type DocEditorProps } from './shared';
 
 const LANGS: Record<string, { label: string; ext: string; load: () => LanguageSupport | [] }> = {
@@ -42,6 +43,9 @@ export default function CodeEditor({ doc, awareness, name, identity, exportRef }
   const chosen = useYMap(metaMap).language ?? 'javascript';
   const lang = Object.hasOwn(LANGS, chosen) ? chosen : 'text';
   const [pos, setPos] = useState({ line: 1, col: 1, lines: 1 });
+  const runner = useRunner(lang, () => text.toString());
+  const run = useRef(runner.run);
+  run.current = runner.run;
 
   useEffect(() => {
     const undoManager = new Y.UndoManager(text);
@@ -50,7 +54,7 @@ export default function CodeEditor({ doc, awareness, name, identity, exportRef }
       state: EditorState.create({
         doc: text.toString(),
         extensions: [
-          keymap.of([...yUndoManagerKeymap, indentWithTab]),
+          keymap.of([{ key: 'Mod-Enter', run: () => { run.current(); return true; } }, ...yUndoManagerKeymap, indentWithTab]),
           basicSetup, oneDark, indentUnit.of('  '), language.of([]),
           yCollab(text, awareness, { undoManager }),
           EditorView.contentAttributes.of({ 'aria-label': 'Code' }),
@@ -82,9 +86,11 @@ export default function CodeEditor({ doc, awareness, name, identity, exportRef }
         <select aria-label="Language" className={selectClass} value={lang} onChange={(e) => metaMap.set('language', e.target.value)}>
           {Object.entries(LANGS).map(([k, l]) => <option key={k} value={k}>{l.label}</option>)}
         </select>
+        <div className="ml-1"><RunButton r={runner} /></div>
         <span className="ml-auto font-mono text-[12px] text-slate-500">Ln {pos.line}, Col {pos.col} · {pos.lines} {pos.lines === 1 ? 'line' : 'lines'}</span>
       </Toolbar>
       <div ref={host} className="code-host min-h-0 flex-1 overflow-hidden" />
+      <RunPanel r={runner} />
     </>
   );
 }

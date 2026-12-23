@@ -1,4 +1,4 @@
-# SyncDocs UML editor
+# SyncDocs guide
 
 ![Editor](editor-tab-a.png)
 
@@ -60,7 +60,8 @@ minute. Diagrams stay in the database. Never commit the connection string.
 | Variable       | Purpose                                                         |
 | -------------- | --------------------------------------------------------------- |
 | `PORT`         | Port to listen on (default 3001; hosts set it for you)          |
-| `DATABASE_URL` | Postgres connection string. Without it, data is kept in memory. |
+| `DATABASE_URL` | Postgres connection string. Without it, data is kept in memory and accounts are off. |
+| `RENDER`       | Set by Render. Makes the server trust its HTTPS proxy.          |
 
 ## Features
 
@@ -95,6 +96,8 @@ server/src/
   realtime.ts   Socket.IO rooms, presence, cursors, element mutations
   store.ts      Working copies of diagrams, mutation helpers, delayed saving
   db.ts         Postgres storage (used when DATABASE_URL is set)
+  auth.ts       Accounts, passwords and sessions
+  files.ts      Which account created or opened each file
   setup-db.ts   `npm run db:setup`: tests a connection string and writes .env
   seed.ts       Sample diagrams
   types.ts
@@ -140,12 +143,17 @@ whiteboard shapes are each last write wins.
 | GET    | /api/projects/:id   | Full project (nodes + edges) |
 | DELETE | /api/projects/:id   | Delete project (not samples) |
 | POST   | /api/projects/lookup | Summaries for `{ ids }`, plus the samples |
+| GET    | /api/me/files       | The signed-in account's files |
+| POST   | /api/auth/signup, /api/auth/signin, /api/auth/signout | Account sessions |
 
 ## Limits of this prototype
 
-- No accounts: anyone who has a diagram's link or room ID can open, edit and delete it. Others
-  cannot find it, because the server never lists other people's diagrams.
-- The dashboard remembers diagrams per browser, so keep the link to open one elsewhere.
+- Anyone who has a file's link or room ID can open and edit it. Only the account that created a file
+  can delete it; files made without an account can be deleted by anyone who has the link.
+- Files opened without an account are remembered per browser, so keep the link to open one elsewhere.
+- There is no "forgot password" yet, because that needs an email service.
+- Java and C/C++ code is sent to godbolt.org to run, so it should not contain private data.
 - Anyone can edit the sample diagrams; they reset whenever the server restarts.
 - Runs as a single server process.
-- No undo/redo, and conflicts resolve as last write wins (no CRDT).
+- Run only one server per database. Two servers would overwrite each other's edits to the same file.
+- Diagrams have no undo/redo, and conflicts in them resolve as last write wins.

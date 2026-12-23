@@ -84,3 +84,12 @@ body { @apply bg-ink-950 text-slate-200 antialiased; font-family: var(--font-san
   .print-slides { display: block; }
   .print-slides > div { break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Slide transitions while presenting */
+.slide-fade { animation: slide-fade 0.45s ease-out both; }
+.slide-push { animation: slide-push 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.slide-zoom { animation: slide-zoom 0.45s ease-out both; }
+@keyframes slide-fade { from { opacity: 0 } }
+@keyframes slide-push { from { transform: translateX(100%) } }
+@keyframes slide-zoom { from { opacity: 0; transform: scale(0.8) } }
+@media (prefers-reduced-motion: reduce) { .slide-fade, .slide-push, .slide-zoom { animation: none; } }

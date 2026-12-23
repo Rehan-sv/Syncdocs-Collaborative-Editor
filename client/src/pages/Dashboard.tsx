@@ -1,24 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Clock, Loader2, Search, Trash2, Users, Workflow } from 'lucide-react';
+import { ArrowRight, Loader2, Search, Users, Workflow } from 'lucide-react';
 import type { AssetType, DiagramType, DocType, ProjectSummary } from '../types';
 import { api } from '../lib/api';
 import { navigate } from '../lib/router';
-import { forget, remember } from '../lib/recent';
-import { DOC_TYPES, isDiagram, typeMeta } from '../lib/uml';
-import { getIdentity, saveIdentity } from '../lib/identity';
-import { Logo } from '../components/Logo';
-import { Avatar } from '../components/Avatar';
-import { ICONS, TypeIcon } from '../components/TypeIcon';
+import { rememberNew } from '../lib/recent';
+import { useAuth } from '../lib/auth';
+import { DOC_TYPES, isDiagram } from '../lib/uml';
+import { FileCard } from '../components/FileCard';
+import { Header } from '../components/Header';
+import { ICONS } from '../components/TypeIcon';
 import { NewDiagramModal } from '../components/NewDiagramModal';
 import { Toasts, useToasts } from '../components/Toasts';
-
-const ago = (t: number) => {
-  const s = Math.round((Date.now() - t) / 1000);
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return `${Math.floor(s / 86400)} d ago`;
-};
 
 /** The "Create new" cards, in order. Diagrams open a second step to pick the diagram type. */
 const doc = (t: DocType) => DOC_TYPES.find((d) => d.type === t)!;
@@ -33,64 +25,6 @@ const FILTERS: { type: Filter; label: string }[] = [
   { type: 'presentation', label: 'Presentations' }, { type: 'code', label: 'Code' }, { type: 'diagram', label: 'Diagrams' }, { type: 'whiteboard', label: 'Whiteboards' },
 ];
 
-function Preview({ p }: { p: ProjectSummary }) {
-  if (!isDiagram(p.type)) {
-    const Icon = ICONS[p.type];
-    return <div className="flex h-full items-center justify-center"><Icon size={56} strokeWidth={1.2} color={typeMeta(p.type).color} opacity={0.7} /></div>;
-  }
-  const color = typeMeta(p.type).color;
-  if (p.preview.length === 0) return <div className="flex h-full items-center justify-center text-xs text-slate-600">Empty diagram</div>;
-  const xs = p.preview.flatMap((r) => [r.x, r.x + r.w]);
-  const ys = p.preview.flatMap((r) => [r.y, r.y + r.h]);
-  const minX = Math.min(...xs), minY = Math.min(...ys);
-  const w = Math.max(...xs) - minX || 1, h = Math.max(...ys) - minY || 1;
-  const pad = Math.max(w, h) * 0.08;
-  return (
-    <svg className="h-full w-full" viewBox={`${minX - pad} ${minY - pad} ${w + pad * 2} ${h + pad * 2}`} preserveAspectRatio="xMidYMid meet">
-      {p.preview.map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} rx={Math.min(r.w, r.h) * 0.12} fill={color} fillOpacity={r.w > 300 ? 0.04 : 0.16} stroke={color} strokeOpacity={0.55} strokeWidth={Math.max(w, h) / 220} />
-      ))}
-    </svg>
-  );
-}
-
-function Card({ p, onDelete }: { p: ProjectSummary; onDelete: () => void }) {
-  const [confirm, setConfirm] = useState(false);
-  const meta = typeMeta(p.type);
-  return (
-    <div
-      onClick={() => navigate(`/d/${p.id}`)}
-      className="group relative animate-fade-in cursor-pointer overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850/80 transition duration-200 hover:-translate-y-0.5 hover:border-violet-500/40 hover:shadow-[0_20px_50px_-20px_rgba(139,92,246,.45)]"
-    >
-      <div className="h-36 border-b border-white/[0.05] bg-[radial-gradient(circle_at_1px_1px,#1f2333_1px,transparent_0)] bg-[length:16px_16px] p-4">
-        <Preview p={p} />
-      </div>
-      <div className="p-4">
-        <div className="flex items-start gap-3">
-          <TypeIcon type={p.type} size={16} />
-          <div className="min-w-0 flex-1">
-            <div className="truncate font-medium text-white">{p.name}</div>
-            <div className="text-[12px]" style={{ color: meta.color }}>{meta.label}</div>
-          </div>
-          {p.sample && <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-slate-400">Sample</span>}
-          {!p.sample && <button
-            onClick={(e) => { e.stopPropagation(); if (confirm) onDelete(); else { setConfirm(true); setTimeout(() => setConfirm(false), 2500); } }}
-            className={`rounded-lg p-1.5 text-xs transition ${confirm ? 'bg-rose-500/15 px-2 text-rose-300' : 'text-slate-500 opacity-0 hover:bg-white/5 hover:text-rose-400 group-hover:opacity-100'}`}
-            title="Delete"
-          >
-            {confirm ? 'Delete?' : <Trash2 size={15} />}
-          </button>}
-        </div>
-        <div className="mt-3 flex items-center gap-3 text-[12px] text-slate-500">
-          <span className="flex items-center gap-1"><Clock size={12} /> {ago(p.updatedAt)}</span>
-          {isDiagram(p.type) && <span>{p.nodeCount} elements</span>}
-          {p.online > 0 && <span className="ml-auto flex items-center gap-1 text-emerald-400"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />{p.online} online</span>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
@@ -98,18 +32,18 @@ export default function Dashboard() {
   const [room, setRoom] = useState('');
   const [modal, setModal] = useState(false);
   const [creating, setCreating] = useState<DocType | null>(null);
-  const [identity, setIdentity] = useState(getIdentity);
+  const { user } = useAuth();
   const [err, setErr] = useState<string | null>(null);
   const { toasts, push } = useToasts();
 
   const load = useCallback(() => api.list().then((p) => { setProjects(p); setErr(null); }).catch(() => setErr('Cannot reach the SyncDocs server. Retrying…')), []);
-  useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load(); }, 5000); return () => clearInterval(t); }, [load, user?.id]);
 
   const shown = useMemo(() => (projects ?? []).filter((p) => (filter === 'all' || (filter === 'diagram' ? isDiagram(p.type) : p.type === filter)) && p.name.toLowerCase().includes(q.toLowerCase())), [projects, filter, q]);
 
   const create = async (name: string, type: AssetType) => {
     const p = await api.create(name, type);
-    remember(p.id);
+    rememberNew(p.id);
     navigate(`/d/${p.id}`);
   };
   const createDiagram = async (name: string, type: DiagramType) => {
@@ -128,23 +62,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-full bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(139,92,246,0.18),transparent)]">
-      <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-ink-950/70 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-6">
-          <Logo withText />
-          <span className="hidden rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-slate-400 sm:inline">Workspace</span>
-          <div className="ml-auto flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-white/10 py-1 pl-1 pr-3">
-              <Avatar name={identity.name} color={identity.color} size={26} />
-              <input
-                value={identity.name}
-                onChange={(e) => { const n = { ...identity, name: e.target.value }; setIdentity(n); saveIdentity(n); }}
-                className="w-28 bg-transparent text-sm text-slate-200 outline-none"
-                title="Your display name (per tab)"
-              />
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header push={push} />
 
       <main className="mx-auto max-w-7xl px-6 pb-16 pt-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -191,10 +109,7 @@ export default function Dashboard() {
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {projects === null && !err && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-[230px] animate-pulse rounded-2xl bg-ink-850/60" />)}
           {shown.map((p) => (
-            <Card key={p.id} p={p} onDelete={async () => {
-              try { await api.remove(p.id); forget(p.id); push(`“${p.name}” deleted`, 'info'); } catch { push(`Could not delete “${p.name}”`, 'warn'); }
-              load();
-            }} />
+            <FileCard key={p.id} p={p} push={push} onGone={load} />
           ))}
         </div>
         {projects && shown.length === 0 && <p className="mt-10 text-center text-sm text-slate-500">{q ? `Nothing matches “${q}”.` : 'Nothing here yet. Create one above.'}</p>}
