@@ -1,5 +1,5 @@
 import type { Server, Socket } from 'socket.io';
-import { store } from './store.js';
+import { isDocType, store } from './store.js';
 import type { Collaborator, DiagramEdge, DiagramNode, ElementPatch, Project } from './types.js';
 
 /** projectId -> (socketId -> collaborator) */
@@ -20,6 +20,7 @@ const isData = (v: unknown) =>
   isObj(v) && ['label', 'stereotype', 'rel'].every((k) => v[k] === undefined || typeof v[k] === 'string') && isStrings(v.attributes) && isStrings(v.methods);
 const reply = (ack: unknown, res: unknown) => { if (typeof ack === 'function') ack(res); };
 const MAX_ELEMENTS = 2000;
+const MAX_AWARENESS = 20_000;
 
 const validNode = (n: unknown) => isObj(n) && isId(n.id) && typeof n.type === 'string' && isXY(n.position) && isData(n.data) && isSize(n.width) && isSize(n.height);
 const validEdge = (e: unknown) => isObj(e) && isId(e.id) && isId(e.source) && isId(e.target) && isData(e.data);
@@ -63,7 +64,9 @@ export function registerRealtime(io: Server) {
       };
       if (!presence.has(room)) presence.set(room, new Map());
       presence.get(room)!.set(socket.id, me);
-      reply(ack, { project, users: usersIn(room), you: socket.id });
+      const { content: _content, ...rest } = project;
+      const state = isDocType(project.type) ? store.docState(project) : undefined;
+      reply(ack, { project: rest, state, users: usersIn(room), you: socket.id });
       socket.to(room).emit('user:joined', me);
     });
 
@@ -107,6 +110,21 @@ export function registerRealtime(io: Server) {
     mutation<{ edge: DiagramEdge }>('edge:add', (m, p) => validEdge(m.edge) && p.edges.length < MAX_ELEMENTS, (p, { edge }) => store.addEdge(p, edge));
     mutation<{ id: string; patch: ElementPatch }>('edge:update', (m) => isId(m.id) && validPatch(m.patch), (p, { id, patch }) => store.updateEdge(p, id, patch));
     mutation<{ id: string }>('edge:remove', (m) => isId(m.id), (p, { id }) => store.removeEdge(p, id));
+
+    // Documents, spreadsheets, presentations, code and whiteboards: merge a Yjs update.
+    socket.on('y:update', (update: unknown, ack?: Ack) => {
+      const p = room ? store.get(room) : undefined;
+      if (!room || !p || !isDocType(p.type) || !Buffer.isBuffer(update)) return;
+      const ok = store.applyDocUpdate(p, update);
+      if (ok) socket.to(room).emit('y:update', update);
+      reply(ack, { ok });
+    });
+
+    // Carets and selections inside a Yjs document. Never stored.
+    socket.on('y:awareness', (update: unknown) => {
+      if (!room || !Buffer.isBuffer(update) || update.length > MAX_AWARENESS) return;
+      socket.to(room).emit('y:awareness', update);
+    });
 
     // Explicit "save": write pending changes now, and confirm only once they are stored.
     socket.on('project:save', async (_: unknown, ack?: Ack) => {

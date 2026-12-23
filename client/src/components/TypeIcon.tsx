@@ -1,10 +1,13 @@
-import { Boxes, GitBranch, ListOrdered, Users } from 'lucide-react';
-import type { DiagramType } from '../types';
+import { Boxes, CodeXml, Database, FileText, GitBranch, LayoutDashboard, ListOrdered, Presentation, Sheet, Users, Workflow } from 'lucide-react';
+import type { AssetType } from '../types';
 import { typeMeta } from '../lib/uml';
 
-const ICONS = { class: Boxes, usecase: Users, sequence: ListOrdered, activity: GitBranch };
+export const ICONS = {
+  class: Boxes, usecase: Users, sequence: ListOrdered, activity: GitBranch, er: Database, flowchart: Workflow,
+  document: FileText, spreadsheet: Sheet, presentation: Presentation, code: CodeXml, whiteboard: LayoutDashboard,
+};
 
-export function TypeIcon({ type, size = 18 }: { type: DiagramType; size?: number }) {
+export function TypeIcon({ type, size = 18 }: { type: AssetType; size?: number }) {
   const Icon = ICONS[type];
   const c = typeMeta(type).color;
   return (

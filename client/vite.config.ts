@@ -6,6 +6,7 @@ const API = process.env.API_URL ?? 'http://localhost:3001';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: { dedupe: ['yjs'] },
   build: { chunkSizeWarningLimit: 900 },
   server: {
     port: 5173,

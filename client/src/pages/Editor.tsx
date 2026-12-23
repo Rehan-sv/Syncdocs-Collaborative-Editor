@@ -69,12 +69,13 @@ function Editor({ id }: { id: string }) {
   const collab = useCollaboration(id, identity, {
     onSnapshot: (p) => {
       remember(p.id);
-      setMeta({ name: p.name, type: p.type });
+      const type = p.type as DiagramType; // AssetPage only opens diagrams here
+      setMeta({ name: p.name, type });
       setNodes(p.nodes);
       setEdges(p.edges);
       if (!fitted.current) {
         fitted.current = true;
-        setActiveRel(DEFAULT_REL[p.type]);
+        setActiveRel(DEFAULT_REL[type]);
         setTimeout(() => rf.fitView({ padding: 0.25, duration: 400, maxZoom: 1.1 }), 60);
       }
     },

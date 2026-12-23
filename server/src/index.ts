@@ -8,10 +8,10 @@ import { Server } from 'socket.io';
 import { db } from './db.js';
 import { store } from './store.js';
 import { registerRealtime, onlineCount } from './realtime.js';
-import type { DiagramType, Project, ProjectSummary } from './types.js';
+import type { AssetType, Project, ProjectSummary } from './types.js';
 
 const PORT = Number(process.env.PORT ?? 3001);
-const TYPES: DiagramType[] = ['class', 'usecase', 'sequence', 'activity'];
+const TYPES: AssetType[] = ['class', 'usecase', 'sequence', 'activity', 'er', 'flowchart', 'document', 'spreadsheet', 'presentation', 'code', 'whiteboard'];
 
 const app = express();
 app.use(cors());
@@ -42,8 +42,8 @@ app.post('/api/projects/lookup', async (req, res) => {
 });
 
 app.post('/api/projects', async (req, res) => {
-  const name = String(req.body?.name ?? '').trim() || 'Untitled diagram';
-  const type: DiagramType = TYPES.includes(req.body?.type) ? req.body.type : 'class';
+  const name = String(req.body?.name ?? '').trim() || 'Untitled';
+  const type: AssetType = TYPES.includes(req.body?.type) ? req.body.type : 'class';
   const p = store.create(name.slice(0, 80), type);
   await store.flush();
   res.status(201).json(p);
@@ -52,7 +52,8 @@ app.post('/api/projects', async (req, res) => {
 app.get('/api/projects/:id', async (req, res) => {
   const p = await store.load(req.params.id);
   if (!p) { res.status(404).json({ error: 'Project not found' }); return; }
-  res.json(p);
+  const { content: _content, ...rest } = p; // document content is synced over the socket
+  res.json(rest);
 });
 
 app.delete('/api/projects/:id', async (req, res) => {
@@ -71,7 +72,7 @@ if (fs.existsSync(clientDist)) {
 }
 
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 8_000_000 });
 registerRealtime(io);
 
 try {

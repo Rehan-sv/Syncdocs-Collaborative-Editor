@@ -66,7 +66,7 @@ function MemberList({ nodeId, field, items, placeholder }: { nodeId: string; fie
 
 export const ClassNode = memo(({ id, data, selected, type }: NodeProps<UmlNode>) => {
   const { updateNodeData } = useEditor();
-  const accent = type === 'interface' ? 'from-cyan-500/25' : type === 'enum' ? 'from-amber-500/25' : 'from-violet-500/30';
+  const accent = type === 'interface' ? 'from-cyan-500/25' : type === 'enum' ? 'from-amber-500/25' : type === 'entity' ? 'from-yellow-500/25' : 'from-violet-500/30';
   return (
     <Shell id={id} selected={selected} className="min-w-[200px] max-w-[320px] border border-white/10 bg-ink-800/95 backdrop-blur">
       <Handles />
@@ -74,8 +74,8 @@ export const ClassNode = memo(({ id, data, selected, type }: NodeProps<UmlNode>)
         {data.stereotype && <div className="text-[10px] text-slate-400">«{data.stereotype}»</div>}
         <EditableText className={`text-sm font-semibold text-white ${data.stereotype === 'abstract' ? 'italic' : ''}`} value={data.label} onChange={(label) => updateNodeData(id, { label })} />
       </div>
-      <MemberList nodeId={id} field="attributes" items={data.attributes ?? []} placeholder={type === 'enum' ? 'VALUE' : '- field: Type'} />
-      {type !== 'enum' && <MemberList nodeId={id} field="methods" items={data.methods ?? []} placeholder="+ method(): void" />}
+      <MemberList nodeId={id} field="attributes" items={data.attributes ?? []} placeholder={type === 'enum' ? 'VALUE' : type === 'entity' ? 'column: type' : '- field: Type'} />
+      {type !== 'enum' && type !== 'entity' && <MemberList nodeId={id} field="methods" items={data.methods ?? []} placeholder="+ method(): void" />}
     </Shell>
   );
 });
@@ -180,6 +180,50 @@ export const ForkNode = memo(({ id, selected }: NodeProps<UmlNode>) => (
   </Shell>
 ));
 
+/* ---------- Flowchart ---------- */
+
+export const TerminatorNode = memo(({ id, data, selected }: NodeProps<UmlNode>) => {
+  const { updateNodeData } = useEditor();
+  return (
+    <Shell id={id} selected={selected} rounded="rounded-full" className="flex min-h-[46px] min-w-[130px] items-center justify-center border border-orange-400/50 bg-orange-500/15 px-6 py-2">
+      <Handles />
+      <EditableText className="text-center text-sm font-medium text-orange-50" value={data.label} onChange={(label) => updateNodeData(id, { label })} />
+    </Shell>
+  );
+});
+
+export const ProcessNode = memo(({ id, data, selected }: NodeProps<UmlNode>) => {
+  const { updateNodeData } = useEditor();
+  return (
+    <Shell id={id} selected={selected} rounded="rounded-md" className="flex min-h-[56px] min-w-[150px] items-center justify-center border border-orange-400/40 bg-orange-500/10 px-5 py-3">
+      <Handles />
+      <EditableText className="text-center text-sm font-medium text-orange-50" value={data.label} onChange={(label) => updateNodeData(id, { label })} />
+    </Shell>
+  );
+});
+
+export const IoNode = memo(({ id, data, selected }: NodeProps<UmlNode>) => {
+  const { updateNodeData } = useEditor();
+  return (
+    <Shell id={id} selected={selected} className="flex min-h-[56px] min-w-[160px] items-center justify-center px-7 py-3">
+      <div className="absolute inset-0 -skew-x-12 rounded-md border border-sky-400/50 bg-sky-500/10" />
+      <Handles />
+      <EditableText className="relative text-center text-sm font-medium text-sky-50" value={data.label} onChange={(label) => updateNodeData(id, { label })} />
+    </Shell>
+  );
+});
+
+export const DatastoreNode = memo(({ id, data, selected }: NodeProps<UmlNode>) => {
+  const { updateNodeData } = useEditor();
+  return (
+    <Shell id={id} selected={selected} className="flex h-[90px] w-[130px] items-center justify-center px-3 pt-4">
+      <svg className="absolute inset-0" viewBox="0 0 130 90"><path d="M2 14v62c0 16 126 16 126 0V14" className="fill-emerald-500/10 stroke-emerald-400/60" strokeWidth="1.5" /><ellipse cx="65" cy="14" rx="63" ry="12" className="fill-emerald-500/20 stroke-emerald-400/60" strokeWidth="1.5" /></svg>
+      <Handles />
+      <EditableText className="relative text-center text-sm font-medium text-emerald-50" value={data.label} onChange={(label) => updateNodeData(id, { label })} />
+    </Shell>
+  );
+});
+
 /* ---------- Common ---------- */
 
 export const NoteNode = memo(({ id, data, selected }: NodeProps<UmlNode>) => {
@@ -206,5 +250,10 @@ export const nodeTypes = {
   action: ActionNode,
   decision: DecisionNode,
   fork: ForkNode,
+  entity: ClassNode,
+  terminator: TerminatorNode,
+  process: ProcessNode,
+  io: IoNode,
+  datastore: DatastoreNode,
   note: NoteNode,
 };

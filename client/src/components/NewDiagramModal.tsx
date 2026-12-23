@@ -15,10 +15,10 @@ export function NewDiagramModal({ onClose, onCreate }: { onClose: () => void; on
   };
   return (
     <div className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onMouseDown={onClose}>
-      <form onSubmit={submit} className="w-full max-w-lg animate-pop-in rounded-2xl border border-white/10 bg-ink-850 p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+      <form onSubmit={submit} className="max-h-full w-full max-w-lg animate-pop-in overflow-y-auto rounded-2xl border border-white/10 bg-ink-850 p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-5 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-white">New UML diagram</h2>
+            <h2 className="text-lg font-semibold text-white">New diagram</h2>
             <p className="text-sm text-slate-400">Pick a diagram type. You can mix elements later.</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5"><X size={18} /></button>

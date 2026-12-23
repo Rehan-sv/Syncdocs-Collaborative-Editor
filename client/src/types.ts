@@ -1,19 +1,24 @@
 import type { Edge, Node } from '@xyflow/react';
 
-export type DiagramType = 'class' | 'usecase' | 'sequence' | 'activity';
+export type DiagramType = 'class' | 'usecase' | 'sequence' | 'activity' | 'er' | 'flowchart';
+export type DocType = 'document' | 'spreadsheet' | 'presentation' | 'code' | 'whiteboard';
+export type AssetType = DiagramType | DocType;
 
 export type NodeKind =
   | 'class' | 'interface' | 'enum'
   | 'actor' | 'usecase' | 'boundary'
   | 'lifeline'
   | 'start' | 'end' | 'action' | 'decision' | 'fork'
+  | 'entity'
+  | 'terminator' | 'process' | 'io' | 'datastore'
   | 'note';
 
 export type RelKind =
   | 'association' | 'inheritance' | 'realization' | 'dependency' | 'aggregation' | 'composition'
   | 'include' | 'extend'
   | 'message' | 'reply'
-  | 'flow';
+  | 'flow'
+  | 'one-one' | 'one-many' | 'many-many';
 
 export interface UmlNodeData extends Record<string, unknown> {
   label: string;
@@ -33,7 +38,7 @@ export type UmlEdge = Edge<UmlEdgeData>;
 export interface Project {
   id: string;
   name: string;
-  type: DiagramType;
+  type: AssetType;
   nodes: UmlNode[];
   edges: UmlEdge[];
   createdAt: number;
@@ -43,7 +48,7 @@ export interface Project {
 export interface ProjectSummary {
   id: string;
   name: string;
-  type: DiagramType;
+  type: AssetType;
   updatedAt: number;
   createdAt: number;
   nodeCount: number;

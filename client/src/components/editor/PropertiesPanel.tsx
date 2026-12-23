@@ -68,7 +68,7 @@ function Header({ kicker, title, onDelete }: { kicker: string; title: string; on
 
 function NodeProps({ node, onNodeData, onDelete }: Props & { node: UmlNode }) {
   const d = node.data;
-  const isClassLike = node.type === 'class' || node.type === 'interface' || node.type === 'enum';
+  const isClassLike = node.type === 'class' || node.type === 'interface' || node.type === 'enum' || node.type === 'entity';
   const hasLabel = !['start', 'end', 'fork'].includes(node.type ?? '');
   const set = (patch: Partial<UmlNodeData>) => onNodeData(node.id, patch);
   return (
@@ -84,12 +84,12 @@ function NodeProps({ node, onNodeData, onDelete }: Props & { node: UmlNode }) {
       )}
       {isClassLike && (
         <>
-          <div>
+          {node.type !== 'entity' && <div>
             <label className={label}>Stereotype</label>
             <input className={input} placeholder="e.g. abstract, interface, entity" value={d.stereotype ?? ''} onChange={(e) => set({ stereotype: e.target.value })} />
-          </div>
-          <ListEditor title={node.type === 'enum' ? 'Values' : 'Attributes'} items={d.attributes ?? []} onChange={(attributes) => set({ attributes })} placeholder={node.type === 'enum' ? 'VALUE' : '- field: Type'} />
-          {node.type !== 'enum' && <ListEditor title="Methods" items={d.methods ?? []} onChange={(methods) => set({ methods })} placeholder="+ method(): void" />}
+          </div>}
+          <ListEditor title={node.type === 'enum' ? 'Values' : node.type === 'entity' ? 'Columns' : 'Attributes'} items={d.attributes ?? []} onChange={(attributes) => set({ attributes })} placeholder={node.type === 'enum' ? 'VALUE' : node.type === 'entity' ? 'column: type' : '- field: Type'} />
+          {node.type !== 'enum' && node.type !== 'entity' && <ListEditor title="Methods" items={d.methods ?? []} onChange={(methods) => set({ methods })} placeholder="+ method(): void" />}
         </>
       )}
       <div className="grid grid-cols-2 gap-2 text-[12px] text-slate-500">

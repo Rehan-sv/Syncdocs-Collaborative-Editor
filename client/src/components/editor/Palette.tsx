@@ -22,6 +22,11 @@ function Glyph({ kind }: { kind: NodeKind }) {
     case 'action': return box('rounded-lg border border-emerald-400/70 bg-emerald-500/15');
     case 'decision': return <div className="h-5 w-5 rotate-45 border border-amber-400/80 bg-amber-500/15" />;
     case 'fork': return <div className="h-1.5 w-8 rounded bg-slate-200" />;
+    case 'entity': return <div className="flex h-7 w-8 flex-col overflow-hidden rounded border border-yellow-400/70"><div className="h-2.5 bg-yellow-500/40" /><div className="flex-1 border-t border-yellow-400/50" /></div>;
+    case 'terminator': return box('rounded-full border border-orange-400/70 bg-orange-500/15');
+    case 'process': return box('rounded-sm border border-orange-400/70 bg-orange-500/15');
+    case 'io': return box('-skew-x-12 rounded-sm border border-sky-400/70 bg-sky-500/15');
+    case 'datastore': return <svg width="26" height="28" viewBox="0 0 26 28" fill="none" className="stroke-emerald-400" strokeWidth="1.5"><ellipse cx="13" cy="5" rx="11" ry="4" /><path d="M2 5v18c0 5 22 5 22 0V5" /></svg>;
     case 'note': return <div className="h-6 w-7 rounded-sm bg-yellow-200/80" />;
   }
 }

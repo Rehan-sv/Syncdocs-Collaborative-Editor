@@ -66,7 +66,8 @@ minute. Diagrams stay in the database. Never commit the connection string.
 
 - **Dashboard:** the diagrams opened in this browser plus public samples, as cards with a mini preview, type filter, search, "online" count,
   create (pick a diagram type), delete, join by room ID or link.
-- **Diagram types:** class (class, interface, enum), use case (actor, use case, resizable
+- **Diagram types:** ER (entities with crow's-foot relationships), flowchart (start/end, process,
+  decision, input/output, database), class (class, interface, enum), use case (actor, use case, resizable
   system boundary), sequence (lifelines with message slots, actor), activity (initial,
   action, decision, fork/join, final). Notes work everywhere, and the "Other diagram
   elements" section lets you mix types.
@@ -99,7 +100,12 @@ server/src/
   types.ts
 client/src/
   pages/Dashboard.tsx         Project list
-  pages/Editor.tsx            Canvas, local↔remote change wiring
+  pages/AssetPage.tsx         Finds a file's type and loads its editor
+  pages/Editor.tsx            Diagram canvas, local↔remote change wiring
+  pages/DocPage.tsx           Frame shared by the other editors
+  hooks/useYDoc.ts            Yjs sync over the same Socket.IO connection
+  components/docs/            Document, spreadsheet, presentation, code and whiteboard editors
+  lib/formula.ts              Spreadsheet formula engine
   hooks/useCollaboration.ts   Socket.IO room join, presence, cursors, remote events
   components/editor/          nodes, edges (+ UML markers), Palette, PropertiesPanel,
                               TopBar, ShareModal, ZoomBar, Cursors, EditableText
@@ -117,6 +123,14 @@ client/src/
   edit the same field, the last write wins. Drag positions are throttled to about 30 fps
   and cursors use volatile events.
 - Local-only state (selection, dragging, measured size) is never sent.
+
+### Documents, spreadsheets, presentations, code and whiteboards
+
+These keep their content in a [Yjs](https://yjs.dev) document instead of nodes and edges, so text
+typed by two people at once is merged. `join` also returns the document state, `y:update` carries
+changes and `y:awareness` carries carets and selections. The server stores the document as base64
+in the project's `content` field, up to about 5 MB. Spreadsheet cells, slide elements and
+whiteboard shapes are each last write wins.
 
 ## REST API
 

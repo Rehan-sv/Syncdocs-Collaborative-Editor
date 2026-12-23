@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import type { DiagramEdge, DiagramNode, DiagramType, ElementPatch, Project } from './types.js';
+import * as Y from 'yjs';
+import type { AssetType, DiagramEdge, DiagramNode, DocType, ElementPatch, Project } from './types.js';
 import { seedProjects } from './seed.js';
 import { db } from './db.js';
 
@@ -7,6 +8,31 @@ import { db } from './db.js';
 const projects = new Map<string, Project>();
 /** Public samples: never written to the database, so each server start restores them. */
 const sampleIds = new Set<string>();
+
+const DOC_TYPES: readonly string[] = ['document', 'spreadsheet', 'presentation', 'code', 'whiteboard'] satisfies DocType[];
+export const isDocType = (t: AssetType): t is DocType => DOC_TYPES.includes(t);
+
+/** Live Yjs documents, built from `content` on first use. `size` is an upper estimate in bytes. */
+const docs = new Map<string, { doc: Y.Doc; size: number }>();
+const MAX_DOC_BYTES = 5_000_000;
+
+function openDoc(p: Project) {
+  let entry = docs.get(p.id);
+  if (!entry) {
+    const doc = new Y.Doc();
+    const saved = p.content ? Buffer.from(p.content, 'base64') : undefined;
+    if (saved) Y.applyUpdate(doc, saved);
+    entry = { doc, size: saved?.length ?? 0 };
+    docs.set(p.id, entry);
+  }
+  return entry;
+}
+
+/** What goes to the database: the project, with its live document encoded. */
+function toStored(p: Project): Project {
+  const entry = docs.get(p.id);
+  return entry ? { ...p, content: Buffer.from(Y.encodeStateAsUpdate(entry.doc)).toString('base64') } : p;
+}
 
 const SAVE_DELAY = 1000;
 const dirty = new Set<string>();
@@ -67,7 +93,7 @@ export const store = {
         dirty.delete(id);
         if (!p) continue;
         try {
-          await db.save(p);
+          await db.save(toStored(p));
         } catch (err) {
           if (projects.has(id)) dirty.add(id);
           throw err;
@@ -75,7 +101,7 @@ export const store = {
       }
     });
   },
-  create(name: string, type: DiagramType, nodes: DiagramNode[] = [], edges: DiagramEdge[] = []): Project {
+  create(name: string, type: AssetType, nodes: DiagramNode[] = [], edges: DiagramEdge[] = []): Project {
     const now = Date.now();
     const p: Project = { id: newId(12), name, type, nodes, edges, createdAt: now, updatedAt: now };
     projects.set(p.id, p);
@@ -85,6 +111,7 @@ export const store = {
   async remove(id: string): Promise<boolean> {
     if (sampleIds.has(id) || !(await this.load(id))) return false;
     projects.delete(id);
+    docs.delete(id);
     dirty.delete(id);
     await enqueue(() => db.remove(id));
     return true;
@@ -94,6 +121,27 @@ export const store = {
     if (!db.enabled || sampleIds.has(p.id)) return;
     dirty.add(p.id);
     schedule();
+  },
+
+  /** The whole document as one Yjs update, for someone joining. */
+  docState(p: Project): Buffer {
+    return Buffer.from(Y.encodeStateAsUpdate(openDoc(p).doc));
+  },
+  /** Merge an update. Returns false if it is malformed or the document would get too large. */
+  applyDocUpdate(p: Project, update: Uint8Array): boolean {
+    const entry = openDoc(p);
+    if (entry.size + update.length > MAX_DOC_BYTES) {
+      entry.size = Y.encodeStateAsUpdate(entry.doc).length; // edits that replaced content don't count twice
+      if (entry.size + update.length > MAX_DOC_BYTES) return false;
+    }
+    try {
+      Y.applyUpdate(entry.doc, update);
+    } catch {
+      return false;
+    }
+    entry.size += update.length;
+    this.touch(p);
+    return true;
   },
 
   rename(p: Project, name: string) {

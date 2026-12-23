@@ -8,14 +8,15 @@ export interface XY { x: number; y: number }
 
 /** Callbacks invoked when *other* collaborators change the diagram. */
 export interface RemoteHandlers {
-  onSnapshot: (p: Project) => void;
+  /** `state` is the Yjs document, for asset types that use one. */
+  onSnapshot: (p: Project, state?: ArrayBuffer) => void;
   onRename: (name: string) => void;
-  onNodeAdd: (node: UmlNode) => void;
-  onNodeUpdate: (id: string, patch: ElementPatch) => void;
-  onNodeRemove: (id: string) => void;
-  onEdgeAdd: (edge: UmlEdge) => void;
-  onEdgeUpdate: (id: string, patch: ElementPatch) => void;
-  onEdgeRemove: (id: string) => void;
+  onNodeAdd?: (node: UmlNode) => void;
+  onNodeUpdate?: (id: string, patch: ElementPatch) => void;
+  onNodeRemove?: (id: string) => void;
+  onEdgeAdd?: (edge: UmlEdge) => void;
+  onEdgeUpdate?: (id: string, patch: ElementPatch) => void;
+  onEdgeRemove?: (id: string) => void;
   onDeleted: () => void;
 }
 
@@ -39,14 +40,16 @@ export function useCollaboration(projectId: string, identity: Identity, handlers
   const [cursors, setCursors] = useState<Record<string, XY | null>>({});
 
   useEffect(() => {
+    let active = true;
     const join = () => {
       setStatus('connecting');
-      socket.emit('join', { projectId, user: idRef.current }, (res: { error?: string; project: Project; users: Collaborator[]; you: string }) => {
+      socket.emit('join', { projectId, user: idRef.current }, (res: { error?: string; project: Project; state?: ArrayBuffer; users: Collaborator[]; you: string }) => {
+        if (!active) return; // this editor has closed
         if (res.error) { setStatus('error'); setError(res.error); return; }
         setSelfId(res.you);
         setUsers(Object.fromEntries(res.users.map((u) => [u.id, u])));
         setCursors({});
-        h.current.onSnapshot(res.project);
+        h.current.onSnapshot(res.project, res.state);
         setStatus('connected');
       });
     };
@@ -68,17 +71,18 @@ export function useCollaboration(projectId: string, identity: Identity, handlers
       cursor: onCursor,
       'project:rename': ({ name }) => h.current.onRename(name),
       'project:deleted': () => h.current.onDeleted(),
-      'node:add': ({ node }) => h.current.onNodeAdd(node),
-      'node:update': ({ id, patch }) => h.current.onNodeUpdate(id, patch),
-      'node:remove': ({ id }) => h.current.onNodeRemove(id),
-      'edge:add': ({ edge }) => h.current.onEdgeAdd(edge),
-      'edge:update': ({ id, patch }) => h.current.onEdgeUpdate(id, patch),
-      'edge:remove': ({ id }) => h.current.onEdgeRemove(id),
+      'node:add': ({ node }) => h.current.onNodeAdd?.(node),
+      'node:update': ({ id, patch }) => h.current.onNodeUpdate?.(id, patch),
+      'node:remove': ({ id }) => h.current.onNodeRemove?.(id),
+      'edge:add': ({ edge }) => h.current.onEdgeAdd?.(edge),
+      'edge:update': ({ id, patch }) => h.current.onEdgeUpdate?.(id, patch),
+      'edge:remove': ({ id }) => h.current.onEdgeRemove?.(id),
     };
     for (const [ev, fn] of Object.entries(listeners)) socket.on(ev, fn);
     if (socket.connected) join();
 
     return () => {
+      active = false;
       for (const [ev, fn] of Object.entries(listeners)) socket.off(ev, fn);
       socket.emit('leave');
     };

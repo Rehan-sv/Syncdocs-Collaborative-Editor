@@ -6,18 +6,27 @@
 
 It enables teams to create, edit and manage documents, flowcharts, UML diagrams and whiteboards while collaborating in real time. Completed work can also be shared securely with clients through read-only access.
 
-## Available Now: UML Editor
+## Available Now
 
 ![UML editor](docs/editor-tab-a.png)
 
-The first working part of SyncDocs is a real-time UML editor for class, use-case, sequence and activity diagrams.
+Every file type below is edited in real time, and opens from one workspace page.
+
+| Type | What it does |
+|---|---|
+| Document | Rich text, checklists, tables, links; downloads as HTML |
+| Spreadsheet | Formulas, number formats, CSV import and export |
+| Presentation | Slides with text and shapes, full-screen presenting, print to PDF |
+| Code Editor | Syntax highlighting for 10 languages (it does not run code) |
+| Diagrams | UML (class, use case, sequence, activity), ER diagrams and flowcharts |
+| Whiteboard | Pen, shapes, arrows, text and sticky notes; downloads as SVG |
 
 ```bash
 npm install
 npm run dev      # then open http://localhost:5173
 ```
 
-See the [UML editor guide](docs/uml-editor.md) for features, how it works and how to put it online.
+See the [guide](docs/uml-editor.md) for the diagram editor's features, how it works and how to put it online.
 
 ## Core Concept
 

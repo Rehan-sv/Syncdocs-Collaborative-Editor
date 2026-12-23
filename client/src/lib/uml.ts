@@ -1,4 +1,4 @@
-import type { DiagramType, NodeKind, RelKind, UmlNodeData } from '../types';
+import type { AssetType, DiagramType, DocType, NodeKind, RelKind, UmlNodeData } from '../types';
 
 export interface ElementDef {
   kind: NodeKind;
@@ -14,9 +14,22 @@ export const DIAGRAM_TYPES: { type: DiagramType; label: string; blurb: string; c
   { type: 'usecase', label: 'Use Case Diagram', blurb: 'Actors, use cases & system scope', color: '#22d3ee' },
   { type: 'sequence', label: 'Sequence Diagram', blurb: 'Lifelines & messages over time', color: '#f472b6' },
   { type: 'activity', label: 'Activity Diagram', blurb: 'Actions, decisions & flows', color: '#34d399' },
+  { type: 'er', label: 'ER Diagram', blurb: 'Database tables, keys & cardinality', color: '#fbbf24' },
+  { type: 'flowchart', label: 'Flowchart', blurb: 'Processes, decisions & data', color: '#fb923c' },
 ];
 
-export const typeMeta = (t: DiagramType) => DIAGRAM_TYPES.find((d) => d.type === t)!;
+/** Everything that is not a canvas diagram. `noun` is used for default names. */
+export const DOC_TYPES: { type: DocType; label: string; noun: string; blurb: string; color: string }[] = [
+  { type: 'document', label: 'Document', noun: 'document', blurb: 'Notes, reports, proposals', color: '#60a5fa' },
+  { type: 'spreadsheet', label: 'Spreadsheet', noun: 'spreadsheet', blurb: 'Tables, budgets, trackers', color: '#34d399' },
+  { type: 'presentation', label: 'Presentation', noun: 'presentation', blurb: 'Slides and pitches', color: '#fb923c' },
+  { type: 'code', label: 'Code Editor', noun: 'code file', blurb: 'Collaborative coding', color: '#a78bfa' },
+  { type: 'whiteboard', label: 'Whiteboard', noun: 'whiteboard', blurb: 'Brainstorming and ideas', color: '#38bdf8' },
+];
+
+export const isDiagram = (t: AssetType): t is DiagramType => DIAGRAM_TYPES.some((d) => d.type === t);
+export const typeMeta = (t: AssetType): { type: AssetType; label: string; blurb: string; color: string } =>
+  [...DIAGRAM_TYPES, ...DOC_TYPES].find((d) => d.type === t)!;
 
 export const ELEMENTS: Record<DiagramType, ElementDef[]> = {
   class: [
@@ -39,6 +52,16 @@ export const ELEMENTS: Record<DiagramType, ElementDef[]> = {
     { kind: 'decision', label: 'Decision / Merge', hint: 'Branch on a condition', data: { label: 'condition?' } },
     { kind: 'fork', label: 'Fork / Join', hint: 'Parallel flows', data: { label: '' } },
     { kind: 'end', label: 'Final Node', hint: 'Where the flow ends', data: { label: '' } },
+  ],
+  er: [
+    { kind: 'entity', label: 'Entity', hint: 'Table with columns and keys', data: { label: 'entity', attributes: ['PK id: int', 'name: varchar'] } },
+  ],
+  flowchart: [
+    { kind: 'terminator', label: 'Start / End', hint: 'Where the flow starts or stops', data: { label: 'Start' } },
+    { kind: 'process', label: 'Process', hint: 'A step or operation', data: { label: 'Process' } },
+    { kind: 'decision', label: 'Decision', hint: 'Branch on a condition', data: { label: 'condition?' } },
+    { kind: 'io', label: 'Input / Output', hint: 'Data in or out', data: { label: 'Input' } },
+    { kind: 'datastore', label: 'Database', hint: 'Stored data', data: { label: 'Database' } },
   ],
 };
 
@@ -72,6 +95,9 @@ export const RELATIONS: Record<RelKind, RelDef> = {
   message: { rel: 'message', label: 'Message (sync)', markerEnd: 'uml-filled', straight: true },
   reply: { rel: 'reply', label: 'Reply', dashed: true, markerEnd: 'uml-open', straight: true },
   flow: { rel: 'flow', label: 'Control flow', markerEnd: 'uml-filled' },
+  'one-one': { rel: 'one-one', label: 'One to one', markerStart: 'er-one', markerEnd: 'er-one' },
+  'one-many': { rel: 'one-many', label: 'One to many', markerStart: 'er-one', markerEnd: 'er-many' },
+  'many-many': { rel: 'many-many', label: 'Many to many', markerStart: 'er-many', markerEnd: 'er-many' },
 };
 
 export const RELS_FOR: Record<DiagramType, RelKind[]> = {
@@ -79,6 +105,8 @@ export const RELS_FOR: Record<DiagramType, RelKind[]> = {
   usecase: ['association', 'include', 'extend', 'inheritance', 'dependency'],
   sequence: ['message', 'reply', 'dependency'],
   activity: ['flow', 'dependency'],
+  er: ['one-many', 'one-one', 'many-many'],
+  flowchart: ['flow', 'dependency'],
 };
 
 export const DEFAULT_REL: Record<DiagramType, RelKind> = {
@@ -86,4 +114,6 @@ export const DEFAULT_REL: Record<DiagramType, RelKind> = {
   usecase: 'association',
   sequence: 'message',
   activity: 'flow',
+  er: 'one-many',
+  flowchart: 'flow',
 };

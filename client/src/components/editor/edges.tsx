@@ -25,6 +25,12 @@ export function UmlMarkers() {
         <marker id="uml-diamond-filled" viewBox="0 0 20 12" refX="19" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
           <path d="M1,6 L10,1 L19,6 L10,11 z" fill={STROKE} stroke={STROKE} strokeWidth="1.5" />
         </marker>
+        <marker id="er-one" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+          <path d="M6,1 L6,13" fill="none" stroke={STROKE} strokeWidth="1.6" />
+        </marker>
+        <marker id="er-many" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+          <path d="M13,1 L2,7 L13,13" fill="none" stroke={STROKE} strokeWidth="1.6" />
+        </marker>
       </defs>
     </svg>
   );
