@@ -74,7 +74,7 @@ export function LeaveGuard(props: Props) {
     <Modal title={isNew ? `Save “${name}”?` : `Save your changes to “${name}”?`} subtitle={text} onClose={() => { if (!busy) setNext(null); }}>
       {!online && <p className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">You’re offline. Wait for the connection to come back, then choose.</p>}
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" disabled={busy !== null} onClick={() => setNext(null)} className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-white/5 disabled:opacity-50">Cancel</button>
+        <button type="button" disabled={busy !== null} onClick={() => setNext(null)} className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-fg/5 disabled:opacity-50">Cancel</button>
         <button type="button" disabled={busy !== null || !online} onClick={discard} className="flex items-center gap-2 rounded-lg border border-rose-500/30 px-4 py-2 text-sm text-rose-300 hover:bg-rose-500/10 disabled:opacity-50">{busy === 'discard' && <Loader2 size={14} className="animate-spin" />}Don’t save</button>
         <button type="button" autoFocus disabled={busy !== null || !online} onClick={save} className={primaryClass}>{busy === 'save' && <Loader2 size={14} className="animate-spin" />}Save</button>
       </div>

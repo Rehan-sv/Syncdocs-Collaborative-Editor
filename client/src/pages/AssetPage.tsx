@@ -7,6 +7,10 @@ import { isDiagram } from '../lib/uml';
 
 const EditorPage = lazy(() => import('./Editor'));
 const DocPage = lazy(() => import('./DocPage'));
+/** Fetches an editor before it is needed, when someone points at something that opens it. */
+export const preloadEditor = (type: AssetType | 'diagram') => {
+  (type === 'diagram' || isDiagram(type) ? import('./Editor') : import('./DocPage').then((m) => m.preloadDoc(type))).catch(() => { /* tried again on opening */ });
+};
 
 const Loading = () => (
   <div className="flex h-full items-center justify-center gap-2 text-sm text-slate-400"><Loader2 size={16} className="animate-spin" /> Opening…</div>
@@ -35,9 +39,9 @@ export default function AssetPage({ id }: { id: string }) {
   if (type === 'missing') {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-        <div className="text-xl font-semibold text-white">Nothing here</div>
+        <div className="text-xl font-semibold text-fg">Nothing here</div>
         <p className="text-slate-400">Room “{id}” doesn’t exist, or it was deleted.</p>
-        <button onClick={() => navigate('/')} className="rounded-lg bg-violet-600 px-4 py-2 text-white">Back to workspace</button>
+        <button onClick={() => navigate('/')} className="rounded-lg bg-brand-600 px-4 py-2 text-white">Back to workspace</button>
       </div>
     );
   }

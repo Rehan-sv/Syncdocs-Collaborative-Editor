@@ -30,7 +30,7 @@ export function EditableText({ value, onChange, className = '', placeholder = 'â
         if (e.key === 'Enter' && !(multiline && e.shiftKey)) { e.preventDefault(); commit(); }
         if (e.key === 'Escape') { setDraft(value); setEditing(false); }
       },
-      className: `nodrag nopan w-full rounded bg-black/40 px-1 outline-none ring-1 ring-violet-400 ${className}`,
+      className: `nodrag nopan w-full rounded bg-ink-950 px-1 outline-none ring-1 ring-brand-400 ${className}`,
     };
     return multiline ? <textarea {...common} rows={3} className={`${common.className} resize-none`} /> : <input {...common} />;
   }

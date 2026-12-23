@@ -26,7 +26,7 @@ function Shell({ id, selected, children, className = '', rounded = 'rounded-xl' 
   const ring = remote[0]?.color;
   return (
     <div
-      className={`relative ${rounded} ${className} ${selected ? 'shadow-[0_0_0_2px_var(--color-accent),0_10px_40px_-10px_rgba(139,92,246,.6)]' : ''}`}
+      className={`relative ${rounded} ${className} ${selected ? 'shadow-[0_0_0_2px_var(--color-accent),0_10px_30px_-12px_var(--color-accent)]' : ''}`}
       style={!selected && ring ? { boxShadow: `0 0 0 2px ${ring}` } : undefined}
     >
       {remote.length > 0 && (
@@ -47,7 +47,7 @@ function MemberList({ nodeId, field, items, placeholder }: { nodeId: string; fie
   const { updateNodeData } = useEditor();
   const set = (next: string[]) => updateNodeData(nodeId, { [field]: next });
   return (
-    <div className="group/list border-t border-white/10 px-3 py-1.5 font-mono text-[11.5px] leading-5 text-slate-300">
+    <div className="group/list border-t border-fg/10 px-3 py-1.5 font-mono text-[11.5px] leading-5 text-slate-300">
       {items.map((it, i) => (
         <div key={i} className="group/item flex items-center gap-1">
           <EditableText className="flex-1" value={it} onChange={(v) => set(v.trim() ? items.map((x, j) => (j === i ? v : x)) : items.filter((_, j) => j !== i))} />
@@ -55,7 +55,7 @@ function MemberList({ nodeId, field, items, placeholder }: { nodeId: string; fie
         </div>
       ))}
       <button
-        className="nodrag flex items-center gap-1 text-[10.5px] text-slate-500 opacity-0 transition group-hover/list:opacity-100 hover:text-violet-300"
+        className="nodrag flex items-center gap-1 text-[10.5px] text-slate-500 opacity-0 transition group-hover/list:opacity-100 hover:text-brand-300"
         onClick={() => set([...items, placeholder])}
       >
         <Plus size={11} /> {field === 'attributes' ? 'attribute' : 'method'}
@@ -66,13 +66,13 @@ function MemberList({ nodeId, field, items, placeholder }: { nodeId: string; fie
 
 export const ClassNode = memo(({ id, data, selected, type }: NodeProps<UmlNode>) => {
   const { updateNodeData } = useEditor();
-  const accent = type === 'interface' ? 'from-cyan-500/25' : type === 'enum' ? 'from-amber-500/25' : type === 'entity' ? 'from-yellow-500/25' : 'from-violet-500/30';
+  const accent = type === 'interface' ? 'from-cyan-500/25' : type === 'enum' ? 'from-amber-500/25' : type === 'entity' ? 'from-yellow-500/25' : 'from-brand-500/30';
   return (
-    <Shell id={id} selected={selected} className="min-w-[200px] max-w-[320px] border border-white/10 bg-ink-800/95 backdrop-blur">
+    <Shell id={id} selected={selected} className="min-w-[200px] max-w-[320px] border border-fg/10 bg-ink-850">
       <Handles />
       <div className={`rounded-t-xl bg-gradient-to-b ${accent} to-transparent px-3 pb-2 pt-2 text-center`}>
         {data.stereotype && <div className="text-[10px] text-slate-400">«{data.stereotype}»</div>}
-        <EditableText className={`text-sm font-semibold text-white ${data.stereotype === 'abstract' ? 'italic' : ''}`} value={data.label} onChange={(label) => updateNodeData(id, { label })} />
+        <EditableText className={`text-sm font-semibold text-fg ${data.stereotype === 'abstract' ? 'italic' : ''}`} value={data.label} onChange={(label) => updateNodeData(id, { label })} />
       </div>
       <MemberList nodeId={id} field="attributes" items={data.attributes ?? []} placeholder={type === 'enum' ? 'VALUE' : type === 'entity' ? 'column: type' : '- field: Type'} />
       {type !== 'enum' && type !== 'entity' && <MemberList nodeId={id} field="methods" items={data.methods ?? []} placeholder="+ method(): void" />}
@@ -109,7 +109,7 @@ export const UseCaseNode = memo(({ id, data, selected }: NodeProps<UmlNode>) => 
 export const BoundaryNode = memo(({ id, data, selected }: NodeProps<UmlNode>) => {
   const { updateNodeData } = useEditor();
   return (
-    <Shell id={id} selected={selected} rounded="rounded-2xl" className="h-full w-full border-2 border-dashed border-slate-500/50 bg-white/[0.02]">
+    <Shell id={id} selected={selected} rounded="rounded-2xl" className="h-full w-full border-2 border-dashed border-slate-500/50 bg-fg/[0.02]">
       <NodeResizer isVisible={!!selected} minWidth={200} minHeight={160} />
       <div className="px-4 pt-3 text-sm font-semibold text-slate-300">
         <EditableText value={data.label} onChange={(label) => updateNodeData(id, { label })} />

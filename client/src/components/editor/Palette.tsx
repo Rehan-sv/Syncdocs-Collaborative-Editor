@@ -10,7 +10,7 @@ function Glyph({ kind }: { kind: NodeKind }) {
   const c = 'stroke-current';
   const box = (cls: string) => <div className={`h-6 w-8 ${cls}`} />;
   switch (kind) {
-    case 'class': return <div className="flex h-7 w-8 flex-col overflow-hidden rounded border border-violet-400/70"><div className="h-2.5 bg-violet-500/40" /><div className="flex-1 border-t border-violet-400/50" /><div className="flex-1 border-t border-violet-400/50" /></div>;
+    case 'class': return <div className="flex h-7 w-8 flex-col overflow-hidden rounded border border-brand-400/70"><div className="h-2.5 bg-brand-500/40" /><div className="flex-1 border-t border-brand-400/50" /><div className="flex-1 border-t border-brand-400/50" /></div>;
     case 'interface': return <div className="flex h-7 w-8 flex-col overflow-hidden rounded border border-cyan-400/70"><div className="h-2.5 bg-cyan-500/40" /><div className="flex-1 border-t border-cyan-400/50" /></div>;
     case 'enum': return <div className="flex h-7 w-8 flex-col overflow-hidden rounded border border-amber-400/70"><div className="h-2.5 bg-amber-500/40" /><div className="flex-1 border-t border-amber-400/50" /></div>;
     case 'actor': return <svg width="22" height="28" viewBox="0 0 44 74" fill="none" className={`${c} text-slate-300`} strokeWidth="4"><circle cx="22" cy="11" r="9" /><path d="M22 20v26M4 31h36M22 46 8 70M22 46l14 24" /></svg>;
@@ -37,7 +37,7 @@ function Item({ el, onAdd }: { el: ElementDef; onAdd: (kind: NodeKind) => void }
       draggable
       onDragStart={(e) => { e.dataTransfer.setData(DND_MIME, el.kind); e.dataTransfer.effectAllowed = 'move'; }}
       onClick={() => onAdd(el.kind)}
-      className="group flex w-full cursor-grab items-center gap-3 rounded-xl border border-transparent px-2.5 py-2 text-left transition hover:border-white/10 hover:bg-white/[0.04] active:cursor-grabbing"
+      className="group flex w-full cursor-grab items-center gap-3 rounded-xl border border-transparent px-2.5 py-2 text-left transition hover:border-fg/10 hover:bg-fg/[0.04] active:cursor-grabbing"
       title="Drag onto the canvas, or click to add"
     >
       <div className="flex h-9 w-10 shrink-0 items-center justify-center rounded-lg bg-ink-700/60 transition group-hover:scale-105">
@@ -55,7 +55,7 @@ function RelPreview({ rel }: { rel: RelKind }) {
   const d = RELATIONS[rel];
   return (
     <svg width="44" height="12" className="shrink-0 overflow-visible">
-      <line x1="4" y1="6" x2="38" y2="6" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray={d.dashed ? '4 3' : undefined}
+      <line x1="4" y1="6" x2="38" y2="6" stroke="var(--color-slate-400)" strokeWidth="1.6" strokeDasharray={d.dashed ? '4 3' : undefined}
         markerEnd={d.markerEnd ? `url(#${d.markerEnd})` : undefined} markerStart={d.markerStart ? `url(#${d.markerStart})` : undefined} />
     </svg>
   );
@@ -74,20 +74,20 @@ export function Palette({ diagramType, onAdd, activeRel, setActiveRel }: Props) 
   const title = DIAGRAM_TYPES.find((d) => d.type === diagramType)!.label;
 
   return (
-    <aside className="flex h-full w-64 shrink-0 animate-fade-in flex-col border-r border-white/[0.06] bg-ink-900/80 backdrop-blur">
+    <aside className="flex h-full w-64 shrink-0 animate-fade-in flex-col border-r border-fg/[0.06] bg-ink-900/80 backdrop-blur">
       <div className="flex-1 space-y-5 overflow-y-auto p-3">
         <section>
-          <h3 className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{title}</h3>
+          <h3 className="mb-1.5 px-2 text-[12.5px] font-semibold text-slate-500">{title}</h3>
           {ELEMENTS[diagramType].map((el) => <Item key={el.kind} el={el} onAdd={onAdd} />)}
           {COMMON_ELEMENTS.map((el) => <Item key={el.kind} el={el} onAdd={onAdd} />)}
         </section>
 
         <section>
-          <h3 className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Relationship for new lines</h3>
+          <h3 className="mb-1.5 px-2 text-[12.5px] font-semibold text-slate-500">Relationship for new lines</h3>
           <div className="space-y-0.5">
             {RELS_FOR[diagramType].map((r) => (
               <button key={r} onClick={() => setActiveRel(r)}
-                className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition ${activeRel === r ? 'bg-violet-500/15 text-violet-200 ring-1 ring-violet-500/40' : 'text-slate-300 hover:bg-white/[0.04]'}`}>
+                className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition ${activeRel === r ? 'bg-brand-500/15 text-brand-200 ring-1 ring-brand-500/40' : 'text-slate-300 hover:bg-fg/[0.04]'}`}>
                 <RelPreview rel={r} /> {RELATIONS[r].label}
               </button>
             ))}
@@ -98,7 +98,7 @@ export function Palette({ diagramType, onAdd, activeRel, setActiveRel }: Props) 
         </section>
 
         <section>
-          <button onClick={() => setShowOther((v) => !v)} className="flex w-full items-center justify-between px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-300">
+          <button onClick={() => setShowOther((v) => !v)} className="flex w-full items-center justify-between px-2 text-[12.5px] font-semibold text-slate-500 hover:text-slate-300">
             Other diagram elements <ChevronDown size={14} className={`transition ${showOther ? 'rotate-180' : ''}`} />
           </button>
           {showOther && (

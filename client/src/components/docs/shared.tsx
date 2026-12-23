@@ -28,10 +28,10 @@ export function download(name: string, ext: string, content: BlobPart, type: str
 }
 
 export function Toolbar({ children }: { children: ReactNode }) {
-  return <div role="toolbar" className="z-10 flex shrink-0 flex-wrap items-center gap-0.5 border-b border-white/[0.06] bg-ink-900/80 px-3 py-1.5">{children}</div>;
+  return <div role="toolbar" className="z-10 flex shrink-0 flex-wrap items-center gap-0.5 border-b border-fg/[0.06] bg-ink-900/80 px-3 py-1.5">{children}</div>;
 }
 
-export const Sep = () => <div className="mx-1.5 h-5 w-px bg-white/10" />;
+export const Sep = () => <div className="mx-1.5 h-5 w-px bg-fg/10" />;
 
 export function ToolButton({ title, active, disabled, onClick, children }: { title: string; active?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
   return (
@@ -39,22 +39,23 @@ export function ToolButton({ title, active, disabled, onClick, children }: { tit
       type="button" title={title} aria-label={title} aria-pressed={active} disabled={disabled}
       onMouseDown={(e) => e.preventDefault()} // keep the editor's selection
       onClick={onClick}
-      className={`flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] transition disabled:opacity-30 ${active ? 'bg-violet-500/20 text-violet-200' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}
+      className={`flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] transition active:scale-90 disabled:opacity-30 ${active ? 'bg-brand-500/20 text-brand-300' : 'text-slate-300 hover:bg-fg/5 hover:text-fg'}`}
     >
       {children}
     </button>
   );
 }
 
-export function Swatches({ colors, value, onPick, label }: { colors: string[]; value?: string; onPick: (c: string) => void; label: string }) {
+/** `show` turns a stored colour into the one drawn, for colours that differ between light and dark. */
+export function Swatches({ colors, value, onPick, label, show = (c) => c }: { colors: string[]; value?: string; onPick: (c: string) => void; label: string; show?: (c: string) => string | undefined }) {
   return (
     <div className="flex items-center gap-1 px-1" role="group" aria-label={label}>
       {colors.map((c) => (
         <button key={c} type="button" title={`${label}: ${c}`} aria-label={`${label}: ${c}`} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(c)}
-          className={`h-5 w-5 rounded-full border transition hover:scale-110 ${value === c ? 'border-white ring-2 ring-violet-500' : 'border-white/20'}`} style={{ background: c }} />
+          className={`h-5 w-5 rounded-full border transition hover:scale-110 ${value === c ? 'border-fg ring-2 ring-brand-500' : 'border-fg/20'}`} style={{ background: show(c) }} />
       ))}
     </div>
   );
 }
 
-export const selectClass = 'h-8 rounded-lg border border-white/10 bg-ink-850 px-2 text-[13px] text-slate-200 outline-none focus:border-violet-500/60';
+export const selectClass = 'h-8 rounded-lg border border-fg/10 bg-ink-850 px-2 text-[13px] text-slate-200 outline-none focus:border-brand-500/60';

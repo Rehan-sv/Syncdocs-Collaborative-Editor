@@ -1,30 +1,140 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
+@import "@fontsource-variable/gabarito";
+@import "@fontsource-variable/onest";
+
+/* Colours are named by role. The values here are dark mode; light mode swaps them below.
+   fg: strongest text and hairlines. ink: surfaces, from the page (950) to borders (600). slate: text, softer as it goes up. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-ink-950: #07080d;
-  --color-ink-900: #0c0e16;
-  --color-ink-850: #11131d;
-  --color-ink-800: #161926;
-  --color-ink-700: #1f2333;
-  --color-ink-600: #2a2f44;
-  --color-accent: #8b5cf6;
-  --color-accent-2: #22d3ee;
-  --animate-fade-in: fade-in 0.25s ease-out both;
-  --animate-pop-in: pop-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-  @keyframes fade-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
-  @keyframes pop-in { from { opacity: 0; transform: scale(0.94) } to { opacity: 1; transform: none } }
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Gabarito Variable", "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-fg: #ffffff;
+  --color-ink-950: #0e1036;
+  --color-ink-900: #13163f;
+  --color-ink-850: #1a1d50;
+  --color-ink-800: #20245c;
+  --color-ink-700: #292d6b;
+  --color-ink-600: #3a3f86;
+  --color-slate-100: #eef0ff;
+  --color-slate-200: #dfe2fb;
+  --color-slate-300: #c6caf0;
+  --color-slate-400: #a5aade;
+  --color-slate-500: #8b91cb;
+  --color-slate-600: #7177b3;
+  --color-brand-200: #d5dbff;
+  --color-brand-300: #b3beff;
+  --color-brand-400: #8b9bff;
+  --color-brand-500: #6478ff;
+  --color-brand-600: #2743e6;
+  --color-brand-700: #1c31b8;
+  --color-accent: var(--color-brand-500);
+  --animate-fade-in: fade-in 0.18s ease-out both;
+  --animate-pop-in: pop-in 0.26s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+  --animate-toast: toast 0.34s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  @keyframes fade-in { from { opacity: 0 } }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.95) } }
+  @keyframes toast { from { opacity: 0; transform: translateY(24px) scale(0.9) } }
+}
+
+:root { color-scheme: dark; }
+[data-theme="light"] {
+  color-scheme: light;
+  --color-fg: #1a1a4b;
+  --color-ink-950: #edf0fc;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #f5f6fe;
+  --color-ink-700: #dfe4f8;
+  --color-ink-600: #c5cdee;
+  --color-slate-100: #1f1f52;
+  --color-slate-200: #2b2c60;
+  --color-slate-300: #41437a;
+  --color-slate-400: #575a8f;
+  --color-slate-500: #666a9e;
+  --color-slate-600: #7d81b1;
+  --color-brand-200: #1c31b8;
+  --color-brand-300: #2743e6;
+  --color-brand-400: #3d57f0;
+  --color-brand-500: #2743e6;
+  /* Pale tints that only work as text on dark become deep ones */
+  --color-cyan-50: #0b4552; --color-cyan-200: #0e5f70; --color-cyan-400: #0891a8;
+  --color-emerald-50: #05472f; --color-emerald-300: #0a8a5c; --color-emerald-400: #0a8a5c;
+  --color-pink-50: #6b1239; --color-pink-300: #c02563; --color-pink-400: #db2777;
+  --color-orange-50: #6b2a08; --color-orange-400: #e0601c;
+  --color-sky-50: #0c4061; --color-sky-400: #0284c7;
+  --color-amber-50: #5c3b02; --color-amber-200: #7a4b00; --color-amber-300: #8a5600; --color-amber-400: #c77f00;
+  --color-rose-200: #a3123a; --color-rose-300: #c01745; --color-rose-400: #d81e50;
 }
 
 html, body, #root { height: 100%; }
 body { @apply bg-ink-950 text-slate-200 antialiased; font-family: var(--font-sans); }
+button:not(:disabled), [role="link"], select { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, .doc-body:focus-visible, .cm-content:focus-visible, [role="grid"]:focus-visible { outline: none; }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #2a2f44; border-radius: 8px; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-ink-600) transparent; }
 
-/* React Flow dark tweaks */
+/* The main action. It sits up from the page and presses in. */
+.btn-primary { background: var(--color-brand-600); box-shadow: 0 3px 0 var(--color-brand-700); transition: transform 0.09s, box-shadow 0.09s, background-color 0.15s; }
+.btn-primary:hover:not(:disabled) { background: #3551f2; }
+.btn-primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--color-brand-700); }
+
+/* Changing between light and dark */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.moon-cut, .sun-disc, .sun-rays { transform-origin: 12px 12px; transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.25s; }
+.sun-disc { transform: scale(0.55); }
+.moon-cut { transform: translate(14px, -14px); }
+[data-theme="dark"] .sun-disc { transform: none; }
+[data-theme="dark"] .moon-cut { transform: translate(5px, 4px); }
+[data-theme="dark"] .sun-rays { transform: rotate(60deg) scale(0.4); opacity: 0; }
+
+.logo-a, .logo-b { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+a:hover .logo-a { transform: translate(1.5px, 1.5px); }
+a:hover .logo-b { transform: translate(-1.5px, -1.5px); }
+
+/* Tiles that start a new file. Each scene is finished by default, and .play builds it from nothing. */
+.tile { transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.tile:active:not(:disabled) { transform: scale(0.97); }
+.tile-in { animation: tile-in 0.5s cubic-bezier(0.2, 1.1, 0.35, 1) var(--wait) both; }
+@keyframes tile-in { from { opacity: 0; transform: translateY(28px) scale(0.94) } }
+.scene * { transform-box: fill-box; }
+.scene .hand { transform-box: view-box; }
+.hand-doc-a { transform: translate(118px, 92px); } .hand-doc-b { transform: translate(152px, 60px); }
+.hand-sheet-a { transform: translate(166px, 26px); }
+.hand-slide-a { transform: translate(86px, 82px); }
+.hand-code-a { transform: translate(70px, 88px); }
+.hand-dia-a { transform: translate(58px, 68px); } .hand-dia-b { transform: translate(184px, 94px); }
+.hand-wb-a { transform: translate(119px, 54px); } .hand-wb-b { transform: translate(176px, 70px); }
+.play .grow-x, .play .grow-y, .play .pop, .play .drop, .play .slide-front, .play .slide-back { animation: 0.38s cubic-bezier(0.2, 1, 0.3, 1) calc(var(--wait) + 0.15s + var(--n, 0) * 0.11s) both; }
+.play .grow-x { transform-origin: 0 50%; animation-name: grow-x; }
+.play .grow-y { transform-origin: 50% 100%; animation-name: grow-y; animation-timing-function: cubic-bezier(0.2, 1.4, 0.4, 1); }
+.play .pop { transform-origin: center; animation-name: pop; animation-timing-function: cubic-bezier(0.2, 1.6, 0.4, 1); }
+.play .drop { transform-origin: center; animation-name: drop; animation-delay: calc(var(--wait) + 0.6s); animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1); }
+.play .slide-front { animation-name: slide-up; }
+.play .slide-back { animation-name: slide-up; animation-delay: calc(var(--wait) + 0.35s); }
+.play .draw { stroke-dasharray: 1; animation: draw 0.7s ease-in-out calc(var(--wait) + 0.35s) both; }
+.play .draw.slow { animation-duration: 0.95s; animation-delay: calc(var(--wait) + 0.15s); }
+.play .blink { animation: blink 0.8s steps(1) calc(var(--wait) + 0.9s) 3; }
+.play .hand { animation: arrive 0.85s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--wait) + 0.15s) both; }
+.play .hand-doc-b, .play .hand-dia-b, .play .hand-wb-b { animation-delay: calc(var(--wait) + 0.4s); }
+.play .hand-wb-a { animation-name: scribble; animation-duration: 0.95s; animation-timing-function: ease-in-out; }
+@keyframes grow-x { from { transform: scaleX(0) } }
+@keyframes grow-y { from { transform: scaleY(0) } }
+@keyframes pop { from { transform: scale(0) } }
+@keyframes drop { from { opacity: 0; transform: translateY(-40px) rotate(-14deg) } }
+@keyframes slide-up { from { opacity: 0; transform: translateY(46px) } }
+@keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes blink { 50% { opacity: 0 } }
+@keyframes arrive { from { transform: translate(20px, 20px) } }
+@keyframes scribble { 0% { transform: translate(22px, 84px) } 25% { transform: translate(56px, 32px) } 45% { transform: translate(54px, 84px) } 62% { transform: translate(88px, 34px) } 80% { transform: translate(88px, 80px) } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* React Flow */
 .react-flow { --xy-background-color: transparent; }
 .react-flow__attribution { display: none; }
 .react-flow__handle {
@@ -35,7 +145,7 @@ body { @apply bg-ink-950 text-slate-200 antialiased; font-family: var(--font-san
 .react-flow__node.selected .react-flow__handle,
 .react-flow.connecting .react-flow__handle { opacity: 1; }
 .react-flow__handle:hover { scale: 1.35; background: var(--color-accent); }
-.react-flow__edge.selected .uml-edge-path, .react-flow__edge:hover .uml-edge-path { stroke: var(--color-accent-2) !important; }
+.react-flow__edge.selected .uml-edge-path, .react-flow__edge:hover .uml-edge-path { stroke: var(--color-accent) !important; }
 .react-flow__minimap { background: var(--color-ink-850) !important; border-radius: 12px; overflow: hidden; border: 1px solid var(--color-ink-700); }
 .react-flow__node { transition: box-shadow .2s; }
 .react-flow__resize-control.handle { width: 8px; height: 8px; border-radius: 2px; background: var(--color-accent); border-color: var(--color-ink-900); }
@@ -44,35 +154,35 @@ body { @apply bg-ink-950 text-slate-200 antialiased; font-family: var(--font-san
 /* Document editor */
 .doc-body { min-height: 70vh; padding: 3rem clamp(1.25rem, 6vw, 4.5rem); outline: none; line-height: 1.7; overflow-wrap: anywhere; }
 .doc-body > * + * { margin-top: 0.75em; }
-.doc-body h1 { font-size: 2rem; font-weight: 650; line-height: 1.2; color: white; }
-.doc-body h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; color: white; margin-top: 1.2em; }
-.doc-body h3 { font-size: 1.2rem; font-weight: 600; color: white; margin-top: 1.1em; }
+.doc-body h1 { font-size: 2rem; font-family: var(--font-display); font-weight: 750; line-height: 1.2; color: var(--color-fg); }
+.doc-body h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; color: var(--color-fg); margin-top: 1.2em; }
+.doc-body h3 { font-size: 1.2rem; font-weight: 600; color: var(--color-fg); margin-top: 1.1em; }
 .doc-body ul:not([data-type]) { list-style: disc; padding-left: 1.5rem; }
 .doc-body ol { list-style: decimal; padding-left: 1.5rem; }
 .doc-body ul[data-type="taskList"] li { display: flex; gap: 0.6rem; }
 .doc-body ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
 .doc-body ul[data-type="taskList"] input { accent-color: var(--color-accent); }
-.doc-body ul[data-type="taskList"] li[data-checked="true"] > div { color: #64748b; text-decoration: line-through; }
-.doc-body a { color: #a78bfa; text-decoration: underline; }
+.doc-body ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--color-slate-500); text-decoration: line-through; }
+.doc-body a { color: var(--color-brand-300); text-decoration: underline; }
 .doc-body mark { background: #fde047; color: #1c1917; border-radius: 3px; padding: 0 2px; }
 .doc-body code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color-ink-700); border-radius: 5px; padding: 0.15em 0.35em; }
 .doc-body pre { background: var(--color-ink-950); border: 1px solid var(--color-ink-700); border-radius: 10px; padding: 0.9rem 1rem; overflow-x: auto; }
 .doc-body pre code { background: none; padding: 0; }
-.doc-body blockquote { border-left: 3px solid var(--color-accent); padding-left: 1rem; color: #94a3b8; }
+.doc-body blockquote { border-left: 3px solid var(--color-accent); padding-left: 1rem; color: var(--color-slate-400); }
 .doc-body hr { border-color: var(--color-ink-600); margin: 1.5em 0; }
 .doc-body .tableWrapper { overflow-x: auto; }
 .doc-body table { border-collapse: collapse; table-layout: fixed; width: 100%; }
 .doc-body td, .doc-body th { position: relative; border: 1px solid var(--color-ink-600); padding: 0.4rem 0.6rem; vertical-align: top; text-align: left; }
-.doc-body th { background: var(--color-ink-800); color: white; }
-.doc-body .selectedCell { background: rgba(139, 92, 246, 0.2); }
+.doc-body th { background: var(--color-ink-800); color: var(--color-fg); }
+.doc-body .selectedCell { background: color-mix(in srgb, var(--color-accent) 20%, transparent); }
 .doc-body .column-resize-handle { position: absolute; inset: 0 -2px 0 auto; width: 4px; background: var(--color-accent); pointer-events: none; }
-.doc-body p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: #475569; pointer-events: none; }
+.doc-body p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--color-slate-600); pointer-events: none; }
 .collaboration-carets__caret, .collaboration-carets__selection { position: relative; }
 .collaboration-carets__caret { border-left: 2px solid; margin: 0 -1px; pointer-events: none; }
 .collaboration-carets__label { position: absolute; top: -1.35em; left: -2px; border-radius: 5px 5px 5px 0; padding: 0 0.4rem; font-size: 11px; font-weight: 600; line-height: 1.5; color: black; white-space: nowrap; }
 
 /* Code editor */
-.code-host .cm-editor { height: 100%; font-size: 14px; background: var(--color-ink-950); outline: none; }
+.code-host .cm-editor { height: 100%; font-size: 14px; background: var(--color-ink-900); outline: none; }
 .code-host .cm-gutters { background: var(--color-ink-900); }
 .code-host .cm-scroller { font-family: var(--font-mono); }
 
@@ -92,4 +202,3 @@ body { @apply bg-ink-950 text-slate-200 antialiased; font-family: var(--font-san
 @keyframes slide-fade { from { opacity: 0 } }
 @keyframes slide-push { from { transform: translateX(100%) } }
 @keyframes slide-zoom { from { opacity: 0; transform: scale(0.8) } }
-@media (prefers-reduced-motion: reduce) { .slide-fade, .slide-push, .slide-zoom { animation: none; } }

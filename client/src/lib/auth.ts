@@ -36,4 +36,5 @@ export const auth = {
   async update(patch: { name?: string; color?: string }) { set((await api.updateMe(patch)).user); },
 };
 
-auth.load();
+// After every module has loaded, because this file and the ones it uses import each other
+queueMicrotask(() => auth.load());

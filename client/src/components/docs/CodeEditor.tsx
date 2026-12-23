@@ -4,6 +4,7 @@ import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { indentUnit, type LanguageSupport } from '@codemirror/language';
+import { useTheme } from '../../lib/theme';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { javascript } from '@codemirror/lang-javascript';
 import { python } from '@codemirror/lang-python';
@@ -38,6 +39,8 @@ export default function CodeEditor({ doc, awareness, name, identity, exportRef }
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const language = useMemo(() => new Compartment(), []);
+  const look = useMemo(() => new Compartment(), []);
+  const theme = useTheme();
   const text = useMemo(() => doc.getText('code'), [doc]);
   const metaMap = useMemo(() => doc.getMap<string>('meta'), [doc]);
   const chosen = useYMap(metaMap).language ?? 'javascript';
@@ -55,7 +58,7 @@ export default function CodeEditor({ doc, awareness, name, identity, exportRef }
         doc: text.toString(),
         extensions: [
           keymap.of([{ key: 'Mod-Enter', run: () => { run.current(); return true; } }, ...yUndoManagerKeymap, indentWithTab]),
-          basicSetup, oneDark, indentUnit.of('  '), language.of([]),
+          basicSetup, look.of([]), indentUnit.of('  '), language.of([]),
           yCollab(text, awareness, { undoManager }),
           EditorView.contentAttributes.of({ 'aria-label': 'Code' }),
           EditorView.updateListener.of((u) => {
@@ -72,6 +75,7 @@ export default function CodeEditor({ doc, awareness, name, identity, exportRef }
     return () => { v.destroy(); undoManager.destroy(); view.current = null; };
   }, [text, awareness, language]);
 
+  useEffect(() => { view.current?.dispatch({ effects: look.reconfigure(theme === 'dark' ? oneDark : []) }); }, [theme, look, text, awareness]);
   useEffect(() => { view.current?.dispatch({ effects: language.reconfigure(LANGS[lang]!.load()) }); }, [lang, language, text, awareness]);
   // y-codemirror also reads a translucent colour for selections
   useEffect(() => { awareness.setLocalStateField('user', { name: identity.name, color: identity.color, colorLight: identity.color + '40' }); }, [awareness, identity.name, identity.color]);

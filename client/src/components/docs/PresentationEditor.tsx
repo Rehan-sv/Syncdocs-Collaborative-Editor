@@ -18,7 +18,7 @@ import { selectClass, Sep, Swatches, Toolbar, ToolButton, type DocEditorProps } 
 let clip: { it: Item; src?: string } | null = null;
 
 function ColorPick({ label, value, onPick }: { label: string; value: string; onPick: (c: string) => void }) {
-  return <input type="color" aria-label={label} title={label} value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} onChange={(e) => onPick(e.target.value)} className="h-6 w-7 cursor-pointer rounded border border-white/20 bg-transparent p-0" />;
+  return <input type="color" aria-label={label} title={label} value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} onChange={(e) => onPick(e.target.value)} className="h-6 w-7 cursor-pointer rounded border border-fg/20 bg-transparent p-0" />;
 }
 
 export default function PresentationEditor({ doc, awareness, name, exportRef, push }: DocEditorProps) {
@@ -327,7 +327,7 @@ export default function PresentationEditor({ doc, awareness, name, exportRef, pu
             <span className="pl-2 text-[12px] text-slate-500">Text</span><Swatches label="Text colour" colors={TEXT_COLORS} value={sel.color} onPick={(color) => style({ color })} /><ColorPick label="Any text colour" value={sel.color} onPick={(color) => patch(selected!, { color })} />
             </>)}
             {sel.kind !== 'image' && (<><span className="pl-2 text-[12px] text-slate-500">{isLine(sel.kind) ? 'Colour' : 'Fill'}</span><Swatches label="Fill" colors={isLine(sel.kind) ? FILLS.slice(1) : FILLS} value={sel.fill} onPick={(fill) => style({ fill })} /><ColorPick label="Any fill colour" value={sel.fill} onPick={(fill) => patch(selected!, { fill })} /></>)}
-            <label className="flex items-center gap-1.5 pl-2 text-[12px] text-slate-500">Opacity<input type="range" min={0.1} max={1} step={0.05} value={sel.opacity ?? 1} onChange={(e) => patch(selected!, { opacity: Number(e.target.value) })} className="w-16 accent-violet-500" /></label>
+            <label className="flex items-center gap-1.5 pl-2 text-[12px] text-slate-500">Opacity<input type="range" min={0.1} max={1} step={0.05} value={sel.opacity ?? 1} onChange={(e) => patch(selected!, { opacity: Number(e.target.value) })} className="w-16 accent-brand-500" /></label>
             <ToolButton title="Centre on slide, left to right" onClick={() => style({ x: (W - sel.w) / 2 })}><AlignCenterVertical size={16} /></ToolButton>
             <ToolButton title="Centre on slide, top to bottom" onClick={() => style({ y: (H - sel.h) / 2 })}><AlignCenterHorizontal size={16} /></ToolButton>
             <ToolButton title="Duplicate (Ctrl+D)" onClick={duplicate}><CopyPlus size={16} /></ToolButton>
@@ -348,27 +348,27 @@ export default function PresentationEditor({ doc, awareness, name, exportRef, pu
         <ToolButton title="Speaker notes" active={notes} onClick={() => setNotes((v) => !v)}><StickyNote size={16} /></ToolButton>
         <ToolButton title="Download as PowerPoint" disabled={busy || !slide} onClick={savePptx}><Download size={16} /> PPTX</ToolButton>
         <ToolButton title="Presenter view: notes, next slide and a timer in a second window" disabled={!slide} onClick={() => present(true)}><MonitorPlay size={16} /></ToolButton>
-        <button onClick={() => present(false)} disabled={!slide} className="flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-violet-500"><Play size={14} /> Present</button>
+        <button onClick={() => present(false)} disabled={!slide} className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-brand-500"><Play size={14} /> Present</button>
         </div>
       </Toolbar>
       <div className="flex min-h-0 flex-1">
-        <aside className="flex w-36 shrink-0 flex-col border-r border-white/[0.06] bg-ink-900/70 sm:w-52">
+        <aside className="flex w-36 shrink-0 flex-col border-r border-fg/[0.06] bg-ink-900/70 sm:w-52">
           <div className="flex-1 space-y-3 overflow-y-auto p-3">
             {slides.map(([id, s], i) => (
               <button key={id} onClick={() => pick(id)} aria-label={`Slide ${i + 1}`} aria-current={id === slideId} draggable
                 onDragStart={(e) => { e.dataTransfer.setData('text/slide', id); e.dataTransfer.effectAllowed = 'move'; }}
                 onDragOver={(e) => { if (e.dataTransfer.types.includes('text/slide')) { e.preventDefault(); setDropAt(id); } }} onDragLeave={() => setDropAt(null)} onDragEnd={() => setDropAt(null)}
                 onDrop={(e) => { e.preventDefault(); setDropAt(null); placeSlide(e.dataTransfer.getData('text/slide'), id); }}
-                className={`flex w-full gap-2 rounded-lg text-left ${dropAt === id ? 'bg-violet-500/25' : ''}`}>
+                className={`flex w-full gap-2 rounded-lg text-left ${dropAt === id ? 'bg-brand-500/25' : ''}`}>
                 <span className="w-4 pt-1 text-[11px] text-slate-500">{i + 1}</span>
-                <span className={`relative overflow-hidden rounded-lg ring-2 ${id === slideId ? 'ring-violet-500' : 'ring-white/10 hover:ring-white/25'}`}>
+                <span className={`relative overflow-hidden rounded-lg ring-2 ${id === slideId ? 'ring-brand-500' : 'ring-fg/10 hover:ring-fg/25'}`}>
                   <SlideView slide={s} items={itemsOf(id)} width={window.innerWidth < 640 ? 88 : 150} />
                   <span className="absolute bottom-1 right-1 flex gap-0.5">{peers.filter((p) => p.at === id).map((p) => <span key={p.client} title={p.name} className="h-2.5 w-2.5 rounded-full ring-1 ring-black" style={{ background: p.color }} />)}</span>
                 </span>
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap justify-center border-t border-white/[0.06] p-1.5">
+          <div className="flex flex-wrap justify-center border-t border-fg/[0.06] p-1.5">
             <ToolButton title="Add slide" onClick={() => addSlide('Title and text')}><Plus size={16} /></ToolButton>
             <select aria-label="Add a slide with a layout" title="Add a slide with a layout" className={`${selectClass} w-20`} value="" onChange={(e) => addSlide(e.target.value)}>
               <option value="" disabled>Layout</option>{Object.keys(LAYOUTS).map((l) => <option key={l}>{l}</option>)}
@@ -383,7 +383,7 @@ export default function PresentationEditor({ doc, awareness, name, exportRef, pu
         <div ref={stage} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden" onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
           onDrop={(e) => { const f = [...e.dataTransfer.files].find((x) => x.type.startsWith('image/')); if (e.dataTransfer.files.length) e.preventDefault(); if (f) addPicture(f); }} onPointerDown={() => { setSelected(null); setEditing(null); }}>
           {slide && (
-            <div className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl ring-1 ring-white/10" style={{ width: W * scale, height: H * scale, background: slide.bg }}>
+            <div className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl ring-1 ring-fg/10" style={{ width: W * scale, height: H * scale, background: slide.bg }}>
               <div className="absolute" style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
                 {itemsOf(slideId!).map(([id, it]) => (
                   <div key={id} data-item={id} onPointerDown={(e) => drag(e, id, false)} onDoubleClick={() => { if (it.kind === 'image' || isLine(it.kind)) return; undo.stopCapturing(); setEditing(id); }}
@@ -394,8 +394,8 @@ export default function PresentationEditor({ doc, awareness, name, exportRef, pu
                         onKeyDown={(e) => { if (e.key === 'Escape') setEditing(null); }}
                         style={{ ...textStyle(it), width: '100%', height: '100%', padding: 8, resize: 'none', outline: 'none', background: it.fill }} />
                     ) : <ItemBody it={it} />}
-                    {selected === id && <div title="Turn" onPointerDown={(e) => rotate(e, id)} className="absolute cursor-grab touch-none rounded-full bg-white ring-2 ring-violet-500" style={{ width: 12 / scale, height: 12 / scale, left: `calc(50% - ${6 / scale}px)`, top: it.y < 30 ? 6 / scale : -24 / scale }} />}
-                    {selected === id && <div title="Resize" onPointerDown={(e) => drag(e, id, true)} className="absolute cursor-nwse-resize touch-none rounded-sm bg-violet-500 ring-2 ring-white" style={{ width: 12 / scale, height: 12 / scale, right: -6 / scale, bottom: -6 / scale }} />}
+                    {selected === id && <div title="Turn" onPointerDown={(e) => rotate(e, id)} className="absolute cursor-grab touch-none rounded-full bg-white ring-2 ring-brand-500" style={{ width: 12 / scale, height: 12 / scale, left: `calc(50% - ${6 / scale}px)`, top: it.y < 30 ? 6 / scale : -24 / scale }} />}
+                    {selected === id && <div title="Resize" onPointerDown={(e) => drag(e, id, true)} className="absolute cursor-nwse-resize touch-none rounded-sm bg-brand-500 ring-2 ring-white" style={{ width: 12 / scale, height: 12 / scale, right: -6 / scale, bottom: -6 / scale }} />}
                   </div>
                 ))}
                 {guides.x !== undefined && <div className="pointer-events-none absolute inset-y-0 bg-fuchsia-400" style={{ left: guides.x, width: 1 / scale }} />}
@@ -405,7 +405,7 @@ export default function PresentationEditor({ doc, awareness, name, exportRef, pu
           )}
         </div>
         {notes && slide && <textarea aria-label="Speaker notes" value={slide.notes ?? ''} onChange={(e) => patchSlide({ notes: e.target.value })} placeholder="Speaker notes for this slide. Only you see them, in presenter view."
-          className="h-20 shrink-0 resize-none border-t border-white/[0.06] bg-ink-900/70 px-4 py-2.5 text-sm text-slate-200 outline-none placeholder:text-slate-600" />}
+          className="h-20 shrink-0 resize-none border-t border-fg/[0.06] bg-ink-900/70 px-4 py-2.5 text-sm text-slate-200 outline-none placeholder:text-slate-600" />}
         </div>
       </div>
       {presenting && slides.length > 0 && <Present slides={slides} itemsOf={itemsOf} start={index} presenter={presenter} onClose={stopPresenting} />}

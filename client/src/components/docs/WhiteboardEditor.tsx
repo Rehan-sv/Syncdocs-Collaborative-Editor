@@ -11,6 +11,8 @@ interface Shape { kind: Kind; x: number; y: number; w: number; h: number; z: num
 interface View { x: number; y: number; k: number }
 
 const COLORS = ['#f8fafc', '#a78bfa', '#22d3ee', '#34d399', '#fbbf24', '#fb7185'];
+/** The first pen colour is ink: dark on a light board, and pale on a dark one. */
+const ink = (c: string) => (c === COLORS[0] ? 'light-dark(#1a1a4b, #f8fafc)' : c);
 const WIDTHS = [2, 4, 8];
 const FONT = 'system-ui, sans-serif';
 
@@ -30,22 +32,22 @@ function arrowHead(s: Shape) {
 const bounds = (s: Shape) => ({ x: Math.min(s.x, s.x + s.w), y: Math.min(s.y, s.y + s.h), w: Math.abs(s.w), h: Math.abs(s.h) });
 
 const ShapeView = memo(function ShapeView({ id, s, hideText }: { id: string; s: Shape; hideText?: boolean }) {
-  const line = { fill: 'none', stroke: s.color, strokeWidth: s.size, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const line = { fill: 'none', stroke: ink(s.color), strokeWidth: s.size, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   const b = bounds(s);
   const words = !hideText && (
     <foreignObject width={s.w} height={s.h} style={{ pointerEvents: 'none' }}>
-      <div style={{ font: `${s.kind === 'text' ? 22 : 16}px/1.35 ${FONT}`, color: s.kind === 'text' ? s.color : '#1c1917', padding: s.kind === 'text' ? 4 : 12, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{s.text}</div>
+      <div style={{ font: `${s.kind === 'text' ? 22 : 16}px/1.35 ${FONT}`, color: s.kind === 'text' ? ink(s.color) : '#1c1917', padding: s.kind === 'text' ? 4 : 12, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{s.text}</div>
     </foreignObject>
   );
   return (
     <g data-id={id} transform={`translate(${s.x} ${s.y})`}>
       {s.kind === 'pen' && <><path d={penPath(s.points ?? [0, 0])} {...line} /><path d={penPath(s.points ?? [0, 0])} fill="none" stroke="transparent" strokeWidth={s.size + 14} /></>}
-      {s.kind === 'rect' && <rect x={b.x - s.x} y={b.y - s.y} width={b.w} height={b.h} rx={6} {...line} fill={s.color} fillOpacity={0.08} />}
-      {s.kind === 'ellipse' && <ellipse cx={s.w / 2} cy={s.h / 2} rx={b.w / 2} ry={b.h / 2} {...line} fill={s.color} fillOpacity={0.08} />}
+      {s.kind === 'rect' && <rect x={b.x - s.x} y={b.y - s.y} width={b.w} height={b.h} rx={6} {...line} fill={ink(s.color)} fillOpacity={0.08} />}
+      {s.kind === 'ellipse' && <ellipse cx={s.w / 2} cy={s.h / 2} rx={b.w / 2} ry={b.h / 2} {...line} fill={ink(s.color)} fillOpacity={0.08} />}
       {(s.kind === 'line' || s.kind === 'arrow') && <><path d={`M0 0L${s.w} ${s.h}`} {...line} /><path d={`M0 0L${s.w} ${s.h}`} stroke="transparent" strokeWidth={s.size + 14} /></>}
       {s.kind === 'arrow' && <path d={arrowHead(s)} {...line} />}
       {s.kind === 'text' && <><rect width={s.w} height={s.h} fill="transparent" />{words}</>}
-      {s.kind === 'sticky' && <><rect width={s.w} height={s.h} rx={4} fill={s.color} />{words}</>}
+      {s.kind === 'sticky' && <><rect width={s.w} height={s.h} rx={4} fill={ink(s.color)} />{words}</>}
     </g>
   );
 });
@@ -126,8 +128,10 @@ export default function WhiteboardEditor({ doc, name, users, cursors, sendCursor
       if (!layer.current) return;
       const b = layer.current.getBBox(), p = 30;
       const box = sorted.length ? [b.x - p, b.y - p, b.width + p * 2, b.height + p * 2] : [0, 0, 800, 600];
-      const body = new XMLSerializer().serializeToString(layer.current);
-      download(name, 'svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${box[2]}" height="${box[3]}"><rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" fill="#0c0e16"/>${body}</svg>`, 'image/svg+xml');
+      const dark = document.documentElement.dataset.theme === 'dark';
+      // The file has no theme of its own, so it keeps the one on screen
+      const body = new XMLSerializer().serializeToString(layer.current).replace(/light-dark\(((?:rgba?\([^)]*\)|[^,()])+),\s*((?:rgba?\([^)]*\)|[^,()])+)\)/g, (_, l: string, d: string) => (dark ? d : l));
+      download(name, 'svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${box[2]}" height="${box[3]}"><rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" fill="${dark ? '#151845' : '#ffffff'}"/>${body}</svg>`, 'image/svg+xml');
     };
     return () => { exportRef.current = null; };
   }, [exportRef, name, sorted]);
@@ -226,7 +230,7 @@ export default function WhiteboardEditor({ doc, name, users, cursors, sendCursor
       <Toolbar>
         {TOOLS.map(({ tool: t, label, key, Icon }) => <ToolButton key={t} title={`${label} (${key})`} active={tool === t} onClick={() => { endEdit(); setTool(t); if (t !== 'select') setSelected(null); }}><Icon size={16} /></ToolButton>)}
         <Sep />
-        <Swatches label="Colour" colors={COLORS} value={sel?.color ?? color} onPick={(c) => { setColor(c); if (selected) { undo.stopCapturing(); patch(selected, { color: c }); } }} />
+        <Swatches label="Colour" colors={COLORS} show={ink} value={sel?.color ?? color} onPick={(c) => { setColor(c); if (selected) { undo.stopCapturing(); patch(selected, { color: c }); } }} />
         <Sep />
         {WIDTHS.map((w) => (
           <ToolButton key={w} title={`Line width ${w}`} active={(sel?.size ?? size) === w} onClick={() => { setSize(w); if (selected) { undo.stopCapturing(); patch(selected, { size: w }); } }}>
@@ -248,7 +252,7 @@ export default function WhiteboardEditor({ doc, name, users, cursors, sendCursor
           onDoubleClick={(e) => { const id = hit(e), k = id && map.get(id)?.kind; if (id && (k === 'text' || k === 'sticky')) { setSelected(id); setEditing(id); } }}
         >
           <defs>
-            <pattern id="wb-dots" width={24 * view.k} height={24 * view.k} x={view.x} y={view.y} patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r="1.2" fill="#2a2f44" /></pattern>
+            <pattern id="wb-dots" width={24 * view.k} height={24 * view.k} x={view.x} y={view.y} patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r="1.2" fill="var(--color-ink-600)" /></pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#wb-dots)" />
           <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
@@ -258,8 +262,8 @@ export default function WhiteboardEditor({ doc, name, users, cursors, sendCursor
             {draft && <ShapeView id="draft" s={draft} />}
             {sel && outline && (
               <>
-                <rect x={outline.x - pad} y={outline.y - pad} width={outline.w + pad * 2} height={outline.h + pad * 2} fill="none" stroke="#8b5cf6" strokeWidth={1.5 / view.k} strokeDasharray={`${5 / view.k}`} pointerEvents="none" />
-                {sel.kind !== 'pen' && <rect data-resize x={sel.x + sel.w - 5 / view.k} y={sel.y + sel.h - 5 / view.k} width={10 / view.k} height={10 / view.k} fill="#8b5cf6" stroke="white" strokeWidth={1.5 / view.k} style={{ cursor: 'nwse-resize' }} onPointerDown={resize} />}
+                <rect x={outline.x - pad} y={outline.y - pad} width={outline.w + pad * 2} height={outline.h + pad * 2} fill="none" stroke="var(--color-accent)" strokeWidth={1.5 / view.k} strokeDasharray={`${5 / view.k}`} pointerEvents="none" />
+                {sel.kind !== 'pen' && <rect data-resize x={sel.x + sel.w - 5 / view.k} y={sel.y + sel.h - 5 / view.k} width={10 / view.k} height={10 / view.k} fill="var(--color-accent)" stroke="white" strokeWidth={1.5 / view.k} style={{ cursor: 'nwse-resize' }} onPointerDown={resize} />}
               </>
             )}
           </g>
@@ -272,7 +276,7 @@ export default function WhiteboardEditor({ doc, name, users, cursors, sendCursor
             className="absolute left-0 top-0 resize-none bg-transparent outline-none"
             style={{
               width: edited.w, height: edited.h, transform: `translate(${edited.x * view.k + view.x}px, ${edited.y * view.k + view.y}px) scale(${view.k})`, transformOrigin: '0 0',
-              font: `${edited.kind === 'text' ? 22 : 16}px/1.35 ${FONT}`, color: edited.kind === 'text' ? edited.color : '#1c1917', padding: edited.kind === 'text' ? 4 : 12,
+              font: `${edited.kind === 'text' ? 22 : 16}px/1.35 ${FONT}`, color: edited.kind === 'text' ? ink(edited.color) : '#1c1917', padding: edited.kind === 'text' ? 4 : 12,
             }}
           />
         )}
@@ -287,7 +291,7 @@ export default function WhiteboardEditor({ doc, name, users, cursors, sendCursor
             ) : null;
           })}
         </div>
-        <div className="absolute bottom-4 left-4 flex items-center rounded-xl border border-white/10 bg-ink-850/95 p-1">
+        <div className="absolute bottom-4 left-4 flex items-center rounded-xl border border-fg/10 bg-ink-850/95 p-1">
           <ToolButton title="Zoom out" onClick={() => zoom(1 / 1.25)}><Minus size={15} /></ToolButton>
           <button title="Reset zoom" onClick={() => setView({ x: 0, y: 0, k: 1 })} className="w-12 text-center text-[12px] text-slate-300">{Math.round(view.k * 100)}%</button>
           <ToolButton title="Zoom in" onClick={() => zoom(1.25)}><Plus size={15} /></ToolButton>

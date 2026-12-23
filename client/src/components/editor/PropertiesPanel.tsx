@@ -3,15 +3,15 @@ import type { Collaborator, DiagramType, RelKind, UmlEdge, UmlEdgeData, UmlNode,
 import { findElement, RELATIONS, RELS_FOR, typeMeta } from '../../lib/uml';
 import { Avatar } from '../Avatar';
 
-const input = 'w-full rounded-lg border border-white/10 bg-ink-950/60 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20';
-const label = 'mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500';
+const input = 'w-full rounded-lg border border-fg/10 bg-ink-950/60 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/20';
+const label = 'mb-1.5 block text-[12.5px] font-semibold text-slate-500';
 
 function ListEditor({ title, items, onChange, placeholder }: { title: string; items: string[]; onChange: (v: string[]) => void; placeholder: string }) {
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <span className={label + ' mb-0'}>{title}</span>
-        <button onClick={() => onChange([...items, placeholder])} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-violet-300 hover:bg-violet-500/10"><Plus size={12} /> Add</button>
+        <button onClick={() => onChange([...items, placeholder])} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-brand-300 hover:bg-brand-500/10"><Plus size={12} /> Add</button>
       </div>
       <div className="space-y-1.5">
         {items.map((it, i) => (
@@ -42,7 +42,7 @@ interface Props {
 
 export function PropertiesPanel(p: Props) {
   return (
-    <aside className="flex h-full w-72 shrink-0 animate-fade-in flex-col border-l border-white/[0.06] bg-ink-900/80 backdrop-blur">
+    <aside className="flex h-full w-72 shrink-0 animate-fade-in flex-col border-l border-fg/[0.06] bg-ink-900/80 backdrop-blur">
       <div className="flex-1 overflow-y-auto p-4">
         {p.node ? <NodeProps {...p} node={p.node} /> : p.edge ? <EdgeProps {...p} edge={p.edge} /> : <Overview {...p} />}
       </div>
@@ -54,11 +54,11 @@ function Header({ kicker, title, onDelete }: { kicker: string; title: string; on
   return (
     <div className="mb-5 flex items-start justify-between">
       <div>
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-violet-400">{kicker}</div>
-        <div className="text-base font-semibold text-white">{title}</div>
+        <div className="text-[12.5px] font-semibold text-brand-400">{kicker}</div>
+        <div className="text-base font-semibold text-fg">{title}</div>
       </div>
       {onDelete && (
-        <button onClick={onDelete} title="Delete (Del)" className="rounded-lg border border-white/10 p-2 text-slate-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-400">
+        <button onClick={onDelete} title="Delete (Del)" className="rounded-lg border border-fg/10 p-2 text-slate-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-400">
           <Trash2 size={15} />
         </button>
       )}
@@ -107,9 +107,9 @@ function EdgeProps({ edge, nodes, diagramType, onEdgeData, onSwapEdge, onDelete 
   return (
     <div className="animate-fade-in space-y-5">
       <Header kicker="Relationship" title={RELATIONS[rel].label} onDelete={onDelete} />
-      <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-ink-950/50 p-3 text-[13px]">
+      <div className="flex items-center gap-2 rounded-xl border border-fg/10 bg-ink-950/50 p-3 text-[13px]">
         <span className="flex-1 truncate text-slate-200">{name(edge.source)}</span>
-        <button onClick={() => onSwapEdge(edge.id)} title="Swap direction" className="rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-violet-300"><ArrowLeftRight size={14} /></button>
+        <button onClick={() => onSwapEdge(edge.id)} title="Swap direction" className="rounded-md p-1.5 text-slate-400 hover:bg-fg/5 hover:text-brand-300"><ArrowLeftRight size={14} /></button>
         <span className="flex-1 truncate text-right text-slate-200">{name(edge.target)}</span>
       </div>
       <div>
@@ -132,8 +132,8 @@ function Overview({ diagramType, nodes, edgeCount, users, selfId }: Props) {
     <div className="animate-fade-in space-y-6">
       <Header kicker="Diagram" title={meta.label} />
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-3"><div className="text-2xl font-semibold text-white">{nodes.length}</div><div className="text-[11px] text-slate-500">elements</div></div>
-        <div className="rounded-xl border border-white/[0.06] bg-ink-950/50 p-3"><div className="text-2xl font-semibold text-white">{edgeCount}</div><div className="text-[11px] text-slate-500">relationships</div></div>
+        <div className="rounded-xl border border-fg/[0.06] bg-ink-950/50 p-3"><div className="text-2xl font-semibold text-fg">{nodes.length}</div><div className="text-[11px] text-slate-500">elements</div></div>
+        <div className="rounded-xl border border-fg/[0.06] bg-ink-950/50 p-3"><div className="text-2xl font-semibold text-fg">{edgeCount}</div><div className="text-[11px] text-slate-500">relationships</div></div>
       </div>
       <div>
         <div className={label}>In this room · {users.length}</div>
@@ -142,18 +142,18 @@ function Overview({ diagramType, nodes, edgeCount, users, selfId }: Props) {
             <div key={u.id} className="flex items-center gap-2.5 text-sm">
               <Avatar name={u.name} color={u.color} size={26} />
               <span className="truncate text-slate-200">{u.name}</span>
-              {u.id === selfId && <span className="rounded bg-white/5 px-1.5 text-[10px] text-slate-400">you</span>}
+              {u.id === selfId && <span className="rounded bg-fg/5 px-1.5 text-[10px] text-slate-400">you</span>}
             </div>
           ))}
         </div>
       </div>
-      <div className="space-y-2 rounded-xl border border-white/[0.06] bg-ink-950/40 p-3 text-[12px] leading-5 text-slate-400">
+      <div className="space-y-2 rounded-xl border border-fg/[0.06] bg-ink-950/40 p-3 text-[12px] leading-5 text-slate-400">
         <div className="flex items-center gap-1.5 font-semibold text-slate-300"><MousePointer2 size={13} /> Tips</div>
         <p>Drag elements from the left panel, or click them to drop in the centre.</p>
         <p>Double-click any name, attribute or method to edit it inline.</p>
         <p>Select an element or line to edit it here.</p>
         <div className="flex items-center gap-1.5 pt-1 font-semibold text-slate-300"><Keyboard size={13} /> Shortcuts</div>
-        <p><kbd className="rounded bg-white/10 px-1">Del</kbd> delete · <kbd className="rounded bg-white/10 px-1">Shift</kbd>+drag box-select · scroll to zoom · drag canvas to pan</p>
+        <p><kbd className="rounded bg-fg/10 px-1">Del</kbd> delete · <kbd className="rounded bg-fg/10 px-1">Shift</kbd>+drag box-select · scroll to zoom · drag canvas to pan</p>
       </div>
     </div>
   );

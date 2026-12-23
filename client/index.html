@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c3aed'/><path d='M9 10h14v5H9zM9 19h6v5H9zM19 19h4v5h-4z' fill='white'/></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232743e6'/><path d='M7 6v13l3.7-3.2 2.5 5.7 2.6-1.1-2.5-5.6H18z' fill='white'/><path d='M25 26V13l-3.7 3.2-2.5-5.7-2.6 1.1 2.5 5.6H14z' fill='%23ffc21a'/></svg>" />
     <title>SyncDocs</title>
+    <!-- Sets light or dark before anything is drawn, so the page never flashes the wrong one -->
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('syncdocs:theme'); } catch (e) {}
+        document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -12,6 +12,7 @@ import { auth, signedIn } from '../lib/auth';
 import { MyChanges } from '../lib/myChanges';
 import { forget, fresh, remember } from '../lib/recent';
 import { navigate } from '../lib/router';
+import { useTheme } from '../lib/theme';
 import { DEFAULT_REL, findElement } from '../lib/uml';
 import { uid } from '../lib/uid';
 import { nodeTypes } from '../components/editor/nodes';
@@ -56,6 +57,7 @@ export default function EditorPage({ id }: { id: string }) {
 function Editor({ id }: { id: string }) {
   const rf = useReactFlow<UmlNode, UmlEdge>();
   const { toasts, push } = useToasts();
+  const theme = useTheme();
   const [identity, setIdentity] = useState(getIdentity);
   const [meta, setMeta] = useState<{ name: string; type: DiagramType } | null>(null);
   const [nodes, setNodes] = useState<UmlNode[]>([]);
@@ -223,9 +225,9 @@ function Editor({ id }: { id: string }) {
   if (collab.status === 'error') {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-        <div className="text-xl font-semibold text-white">Diagram not found</div>
+        <div className="text-xl font-semibold text-fg">Diagram not found</div>
         <p className="text-slate-400">Room “{id}” doesn’t exist, or it was deleted.</p>
-        <button onClick={() => navigate('/', true)} className="rounded-lg bg-violet-600 px-4 py-2 text-white">Back to dashboard</button>
+        <button onClick={() => navigate('/', true)} className="rounded-lg bg-brand-600 px-4 py-2 text-white">Back to dashboard</button>
       </div>
     );
   }
@@ -240,12 +242,12 @@ function Editor({ id }: { id: string }) {
             onRename={rename} onRenameSelf={renameSelf} onBack={() => navigate('/')} onSave={save} onShare={() => setShare(true)} onExport={exportJson}
             toggleLeft={() => setShowLeft((v) => !v)} toggleRight={() => setShowRight((v) => !v)}
           />
-        ) : <div className="h-14 border-b border-white/[0.06] bg-ink-900" />}
+        ) : <div className="h-14 border-b border-fg/[0.06] bg-ink-900" />}
         <div className="flex min-h-0 flex-1">
           {meta && showLeft && <Palette diagramType={meta.type} onAdd={(k) => addElement(k)} activeRel={activeRel} setActiveRel={setActiveRel} />}
           <div
             ref={wrapper}
-            className="relative min-w-0 flex-1 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.08),transparent_60%)]"
+            className="relative min-w-0 flex-1"
             onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
             onDrop={onDrop}
             onPointerMove={(e) => collab.sendCursor(rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }))}
@@ -262,20 +264,20 @@ function Editor({ id }: { id: string }) {
               onNodeDragStop={onNodeDragStop}
               connectionMode={ConnectionMode.Loose}
               defaultEdgeOptions={{ type: 'uml' }}
-              connectionLineStyle={{ stroke: '#a78bfa', strokeWidth: 2, strokeDasharray: '5 4' }}
+              connectionLineStyle={{ stroke: 'var(--color-accent)', strokeWidth: 2, strokeDasharray: '5 4' }}
               deleteKeyCode={['Backspace', 'Delete']}
-              colorMode="dark"
+              colorMode={theme}
               minZoom={0.15}
               maxZoom={2.5}
               proOptions={{ hideAttribution: true }}
             >
-              <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="#2a2f44" />
-              <MiniMap pannable zoomable nodeColor="#3b3f58" maskColor="rgba(7,8,13,0.7)" className="hidden md:block" />
+              <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--color-ink-600)" />
+              <MiniMap pannable zoomable nodeColor="var(--color-slate-500)" maskColor="color-mix(in srgb, var(--color-ink-950) 70%, transparent)" className="hidden md:block" />
               <ZoomBar />
               <Cursors cursors={collab.cursors} users={collab.users} />
             </ReactFlow>
             {collab.status !== 'connected' && (
-              <div className="absolute inset-x-0 top-3 z-10 mx-auto flex w-fit items-center gap-2 rounded-full border border-white/10 bg-ink-850/90 px-3 py-1.5 text-xs text-slate-300">
+              <div className="absolute inset-x-0 top-3 z-10 mx-auto flex w-fit items-center gap-2 rounded-full border border-fg/10 bg-ink-850/90 px-3 py-1.5 text-xs text-slate-300">
                 <Loader2 size={13} className="animate-spin" /> {collab.status === 'connecting' ? 'Joining room…' : 'Connection lost – reconnecting…'}
               </div>
             )}

@@ -13,6 +13,9 @@ const COLS = 26;
 const BASE_ROWS = 100;
 const MAX_ROWS = 1000;
 const FILLS = ['#4c1d95', '#164e63', '#14532d', '#713f12', '#7f1d1d'];
+/** Fills are stored as their dark-mode colour. Light mode shows a pale one, so text stays readable. */
+const PALE: Record<string, string> = { '#4c1d95': '#ddd6fe', '#164e63': '#bdeffa', '#14532d': '#bbf0cd', '#713f12': '#fdeb9b', '#7f1d1d': '#fecaca' };
+const fill = (c?: string) => (c && PALE[c] ? `light-dark(${PALE[c]}, ${c})` : c);
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, n));
 const box = (s: Sel) => ({ r1: Math.min(s.r, s.r2), r2: Math.max(s.r, s.r2), c1: Math.min(s.c, s.c2), c2: Math.max(s.c, s.c2) });
 
@@ -30,22 +33,22 @@ interface RowProps {
 const Row = memo(function Row({ r, data, c1, c2, active, edit, peers, onEdit }: RowProps) {
   return (
     <tr>
-      <th scope="row" className={`sticky left-0 z-[1] border-b border-r border-white/[0.07] text-center text-[11px] font-normal ${c1 >= 0 ? 'bg-ink-700 text-white' : 'bg-ink-850 text-slate-500'}`}>{r + 1}</th>
+      <th scope="row" className={`sticky left-0 z-[1] border-b border-r border-fg/[0.07] text-center text-[11px] font-normal ${c1 >= 0 ? 'bg-ink-700 text-fg' : 'bg-ink-850 text-slate-500'}`}>{r + 1}</th>
       {Array.from({ length: COLS }, (_, c) => {
         const d = data?.[c];
         const peer = peers?.find((p) => p.at === addr(r, c));
         const isActive = c === active;
         return (
           <td key={c} data-r={r} data-c={c} title={peer ? `${peer.name} is here` : undefined}
-            className={`relative h-[26px] overflow-hidden whitespace-nowrap border-b border-r border-white/[0.06] px-1.5 text-[13px] ${d?.error ? 'text-rose-400' : 'text-slate-200'}`}
+            className={`relative h-[26px] overflow-hidden whitespace-nowrap border-b border-r border-fg/[0.06] px-1.5 text-[13px] ${d?.error ? 'text-rose-400' : 'text-slate-200'}`}
             style={{
-              background: c >= c1 && c <= c2 && !isActive ? `color-mix(in srgb, #8b5cf6 22%, ${d?.cell.bg ?? 'transparent'})` : d?.cell.bg,
+              background: c >= c1 && c <= c2 && !isActive ? `color-mix(in srgb, var(--color-accent) 22%, ${fill(d?.cell.bg) ?? 'transparent'})` : fill(d?.cell.bg),
               fontWeight: d?.cell.b ? 600 : undefined, fontStyle: d?.cell.i ? 'italic' : undefined,
               textAlign: d?.cell.al ?? (d?.numeric ? 'right' : 'left'),
-              boxShadow: isActive ? 'inset 0 0 0 2px #8b5cf6' : peer ? `inset 0 0 0 2px ${peer.color}` : undefined,
+              boxShadow: isActive ? 'inset 0 0 0 2px var(--color-accent)' : peer ? `inset 0 0 0 2px ${peer.color}` : undefined,
             }}>
             {isActive && edit !== null
-              ? <input autoFocus aria-label={`Edit ${addr(r, c)}`} value={edit} onChange={(e) => onEdit(e.target.value)} className="absolute inset-0 bg-ink-950 px-1.5 text-left text-[13px] text-white outline-2 -outline-offset-2 outline-violet-500" />
+              ? <input autoFocus aria-label={`Edit ${addr(r, c)}`} value={edit} onChange={(e) => onEdit(e.target.value)} className="absolute inset-0 bg-ink-950 px-1.5 text-left text-[13px] text-fg outline-2 -outline-offset-2 outline-brand-500" />
               : d?.text}
           </td>
         );
@@ -263,14 +266,14 @@ export default function SpreadsheetEditor({ doc, awareness, name, exportRef, pus
         <ToolButton title="Currency" active={cur?.f === 'cur'} onClick={() => format({ f: cur?.f === 'cur' ? undefined : 'cur' })}><DollarSign size={15} /></ToolButton>
         <ToolButton title="Percent" active={cur?.f === 'pct'} onClick={() => format({ f: cur?.f === 'pct' ? undefined : 'pct' })}><Percent size={15} /></ToolButton>
         <Sep />
-        <Swatches label="Fill" colors={FILLS} value={cur?.bg} onPick={(bg) => format({ bg })} />
+        <Swatches label="Fill" colors={FILLS} show={fill} value={cur?.bg} onPick={(bg) => format({ bg })} />
         <ToolButton title="Clear fill" onClick={() => format({ bg: undefined })}><PaintBucket size={15} /></ToolButton>
         <Sep />
         <ToolButton title="Import CSV at the selected cell" onClick={() => file.current?.click()}><FileUp size={16} /> Import CSV</ToolButton>
         <input ref={file} type="file" accept=".csv,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv(f); e.target.value = ''; }} />
       </Toolbar>
-      <div className="flex shrink-0 items-center border-b border-white/[0.06] bg-ink-900/60 text-[13px]">
-        <span className="w-20 border-r border-white/[0.06] py-1.5 text-center font-mono text-slate-400">{activeKey}</span>
+      <div className="flex shrink-0 items-center border-b border-fg/[0.06] bg-ink-900/60 text-[13px]">
+        <span className="w-20 border-r border-fg/[0.06] py-1.5 text-center font-mono text-slate-400">{activeKey}</span>
         <input
           aria-label="Cell contents" value={edit ?? cur?.v ?? ''} placeholder="Type a value, or a formula like =SUM(A1:A10)"
           title={`Functions: ${FUNCTIONS.join(', ')}`}
@@ -281,7 +284,7 @@ export default function SpreadsheetEditor({ doc, awareness, name, exportRef, pus
         />
       </div>
       <div
-        ref={grid} tabIndex={0} role="grid" aria-label="Spreadsheet" className="min-h-0 flex-1 select-none overflow-auto outline-none"
+        ref={grid} tabIndex={0} role="grid" aria-label="Spreadsheet" className="min-h-0 flex-1 select-none overflow-auto bg-ink-900 outline-none"
         onKeyDown={onKeyDown} onCopy={onCopy} onCut={(e) => onCopy(e, true)} onPaste={onPaste}
         onPointerDown={(e) => {
           const at = cellAt(e);
@@ -300,12 +303,12 @@ export default function SpreadsheetEditor({ doc, awareness, name, exportRef, pus
           <colgroup><col style={{ width: 48 }} />{Array.from({ length: COLS }, (_, c) => <col key={c} style={{ width: width(c) }} />)}</colgroup>
           <thead>
             <tr>
-              <th className="sticky left-0 top-0 z-[3] h-[26px] border-b border-r border-white/[0.07] bg-ink-850" />
+              <th className="sticky left-0 top-0 z-[3] h-[26px] border-b border-r border-fg/[0.07] bg-ink-850" />
               {Array.from({ length: COLS }, (_, c) => (
                 <th key={c} scope="col" onClick={() => setSel({ r: 0, c, r2: rows - 1, c2: c })}
-                  className={`sticky top-0 z-[2] h-[26px] border-b border-r border-white/[0.07] text-[11px] font-normal ${c >= area.c1 && c <= area.c2 ? 'bg-ink-700 text-white' : 'bg-ink-850 text-slate-500'}`}>
+                  className={`sticky top-0 z-[2] h-[26px] border-b border-r border-fg/[0.07] text-[11px] font-normal ${c >= area.c1 && c <= area.c2 ? 'bg-ink-700 text-fg' : 'bg-ink-850 text-slate-500'}`}>
                   {colName(c)}
-                  <span onPointerDown={(e) => resize(c, e)} onClick={(e) => e.stopPropagation()} className="absolute inset-y-0 right-0 w-1.5 cursor-col-resize hover:bg-violet-500" />
+                  <span onPointerDown={(e) => resize(c, e)} onClick={(e) => e.stopPropagation()} className="absolute inset-y-0 right-0 w-1.5 cursor-col-resize hover:bg-brand-500" />
                 </th>
               ))}
             </tr>
@@ -317,9 +320,9 @@ export default function SpreadsheetEditor({ doc, awareness, name, exportRef, pus
             })}
           </tbody>
         </table>
-        {rows < MAX_ROWS && <button onClick={() => metaMap.set('rows', Math.min(MAX_ROWS, rows + 100))} className="sticky left-0 m-3 rounded-lg border border-white/10 px-3 py-1.5 text-[13px] text-slate-300 hover:bg-white/5">Add 100 rows</button>}
+        {rows < MAX_ROWS && <button onClick={() => metaMap.set('rows', Math.min(MAX_ROWS, rows + 100))} className="sticky left-0 m-3 rounded-lg border border-fg/10 px-3 py-1.5 text-[13px] text-slate-300 hover:bg-fg/5">Add 100 rows</button>}
       </div>
-      <div className="flex h-7 shrink-0 items-center justify-end gap-4 border-t border-white/[0.06] bg-ink-900/80 px-4 text-[12px] text-slate-400">
+      <div className="flex h-7 shrink-0 items-center justify-end gap-4 border-t border-fg/[0.06] bg-ink-900/80 px-4 text-[12px] text-slate-400">
         {picked.length > 0 && <><span>Sum {display(total)}</span><span>Average {display(total / picked.length)}</span><span>Count {picked.length}</span></>}
       </div>
     </>

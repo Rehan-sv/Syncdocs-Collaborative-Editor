@@ -7,21 +7,29 @@ import { getIdentity, saveIdentity } from '../lib/identity';
 import { forget, fresh, remember } from '../lib/recent';
 import { navigate } from '../lib/router';
 import { TopBar } from '../components/editor/TopBar';
+import type { UndoManager } from 'yjs';
 import { LeaveGuard, saveNow } from '../components/editor/LeaveGuard';
 import { ShareModal } from '../components/editor/ShareModal';
 import { Toasts, useToasts } from '../components/Toasts';
 import type { DocEditorProps } from '../components/docs/shared';
 
-const EDITORS: Record<DocType, ComponentType<DocEditorProps>> = {
-  document: lazy(() => import('../components/docs/DocumentEditor')),
-  spreadsheet: lazy(() => import('../components/docs/SpreadsheetEditor')),
-  presentation: lazy(() => import('../components/docs/PresentationEditor')),
-  code: lazy(() => import('../components/docs/CodeEditor')),
-  whiteboard: lazy(() => import('../components/docs/WhiteboardEditor')),
+const LOAD: Record<DocType, () => Promise<{ default: ComponentType<DocEditorProps> }>> = {
+  document: () => import('../components/docs/DocumentEditor'),
+  spreadsheet: () => import('../components/docs/SpreadsheetEditor'),
+  presentation: () => import('../components/docs/PresentationEditor'),
+  code: () => import('../components/docs/CodeEditor'),
+  whiteboard: () => import('../components/docs/WhiteboardEditor'),
 };
+const EDITORS: Record<DocType, ComponentType<DocEditorProps>> = {
+  document: lazy(LOAD.document), spreadsheet: lazy(LOAD.spreadsheet), presentation: lazy(LOAD.presentation), code: lazy(LOAD.code), whiteboard: lazy(LOAD.whiteboard),
+};
+export const preloadDoc = (type: DocType) => LOAD[type]();
 const EXPORT_LABEL: Record<DocType, string> = {
   document: 'Download as HTML', spreadsheet: 'Download as CSV', presentation: 'Print or save as PDF', code: 'Download file', whiteboard: 'Download as SVG',
 };
+
+/** Clearing the undo list leaves an empty entry in it, so only entries that hold something count as edits. */
+const hasEdits = (mine: UndoManager) => mine.undoStack.some((s) => s.insertions.clients.size > 0 || s.deletions.clients.size > 0);
 
 /** Shared frame for every Yjs-based editor: top bar, presence, sharing, saving. */
 export default function DocPage({ id, type }: { id: string; type: DocType }) {
@@ -46,8 +54,8 @@ export default function DocPage({ id, type }: { id: string; type: DocType }) {
   if (collab.status === 'error') {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-        <div className="text-xl font-semibold text-white">This file is no longer available</div>
-        <button onClick={() => navigate('/', true)} className="rounded-lg bg-violet-600 px-4 py-2 text-white">Back to workspace</button>
+        <div className="text-xl font-semibold text-fg">This file is no longer available</div>
+        <button onClick={() => navigate('/', true)} className="rounded-lg bg-brand-600 px-4 py-2 text-white">Back to workspace</button>
       </div>
     );
   }
@@ -79,14 +87,14 @@ export default function DocPage({ id, type }: { id: string; type: DocType }) {
           </Suspense>
         ) : loading}
         {ready && collab.status !== 'connected' && (
-          <div className="absolute inset-x-0 bottom-4 z-30 mx-auto flex w-fit items-center gap-2 rounded-full border border-white/10 bg-ink-850/95 px-3 py-1.5 text-xs text-slate-300">
+          <div className="absolute inset-x-0 bottom-4 z-30 mx-auto flex w-fit items-center gap-2 rounded-full border border-fg/10 bg-ink-850/95 px-3 py-1.5 text-xs text-slate-300">
             <Loader2 size={13} className="animate-spin" /> Reconnecting… your edits will sync when you’re back
           </div>
         )}
       </div>
       {share && <ShareModal roomId={id} onClose={() => setShare(false)} />}
       {ready && <LeaveGuard id={id} name={name} online={collab.status === 'connected'} shared={Object.keys(collab.users).some((u) => u !== collab.selfId)}
-        changed={() => (touched.current && (session?.mine.undoStack.length ?? 0) > 0) || keptName.current !== null} onSaved={onSaved} discard={discard} push={push} />}
+        changed={() => (touched.current && session !== null && hasEdits(session.mine)) || keptName.current !== null} onSaved={onSaved} discard={discard} push={push} />}
       <Toasts toasts={toasts} />
     </div>
   );

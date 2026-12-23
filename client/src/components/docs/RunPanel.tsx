@@ -68,7 +68,7 @@ function AnswerLine({ reply }: { reply: (line: Answer) => void }) {
         if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); reply(line); }
         else if (e.key === 'd' && e.ctrlKey) { e.preventDefault(); reply(null); }
       }}
-      placeholder="type here, then press Enter" className="w-72 max-w-full border-b border-emerald-500 bg-transparent p-0 text-white caret-emerald-400 outline-none placeholder:text-slate-600" />
+      placeholder="type here, then press Enter" className="w-72 max-w-full border-b border-emerald-500 bg-transparent p-0 text-fg caret-emerald-400 outline-none placeholder:text-slate-600" />
   );
 }
 
@@ -78,14 +78,14 @@ export function RunPanel({ r }: { r: Runner }) {
   if (!r.open) return null;
   const preview = PREVIEWED.has(r.lang), takesInput = REMOTE.has(r.lang);
   return (
-    <section aria-label="Output" className="flex h-[42%] min-h-40 shrink-0 flex-col border-t border-white/10 bg-ink-900">
-      <div className="flex h-9 shrink-0 items-center gap-3 border-b border-white/[0.06] px-3 text-[12px]">
+    <section aria-label="Output" className="flex h-[42%] min-h-40 shrink-0 flex-col border-t border-fg/10 bg-ink-900">
+      <div className="flex h-9 shrink-0 items-center gap-3 border-b border-fg/[0.06] px-3 text-[12px]">
         <span className="font-semibold text-slate-200">{preview ? 'Preview' : 'Output'}</span>
         {r.ask && <span role="status" className="text-emerald-400">Waiting for you to type an answer</span>}
         {r.running && !r.ask && <span className="flex items-center gap-1.5 text-slate-400"><Loader2 size={12} className="animate-spin" /> Running…</span>}
         {r.status && <span role="status" className={r.status.ok ? 'text-emerald-400' : 'text-amber-300'}>{r.status.text}</span>}
         {REMOTE.has(r.lang) && <span className="ml-auto hidden truncate text-slate-500 md:inline">Your code is sent to Compiler Explorer (godbolt.org) to run, so leave out private data.</span>}
-        <button aria-label="Close output" onClick={() => r.setOpen(false)} className={`${REMOTE.has(r.lang) ? 'ml-auto md:ml-0' : 'ml-auto'} rounded p-1 text-slate-400 hover:bg-white/5 hover:text-white`}><X size={14} /></button>
+        <button aria-label="Close output" onClick={() => r.setOpen(false)} className={`${REMOTE.has(r.lang) ? 'ml-auto md:ml-0' : 'ml-auto'} rounded p-1 text-slate-400 hover:bg-fg/5 hover:text-fg`}><X size={14} /></button>
       </div>
       <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
         {preview ? (
@@ -99,8 +99,8 @@ export function RunPanel({ r }: { r: Runner }) {
           </pre>
         )}
         {takesInput && (
-          <label className="flex h-20 shrink-0 flex-col border-t border-white/[0.06] sm:h-auto sm:w-56 sm:border-l sm:border-t-0">
-            <span className="px-3 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Input</span>
+          <label className="flex h-20 shrink-0 flex-col border-t border-fg/[0.06] sm:h-auto sm:w-56 sm:border-l sm:border-t-0">
+            <span className="px-3 pt-2 text-[12.5px] font-semibold text-slate-500">Input</span>
             <textarea ref={r.inputBox} value={r.input} onChange={(e) => r.setInput(e.target.value)} spellCheck={false} placeholder="What the program should read, one answer per line" className="min-h-0 flex-1 resize-none bg-transparent px-3 py-1.5 font-mono text-[13px] text-slate-200 outline-none placeholder:font-sans placeholder:text-slate-600" />
           </label>
         )}

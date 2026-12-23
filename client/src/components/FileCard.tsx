@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Clock, Trash2, X } from 'lucide-react';
 import type { ProjectSummary } from '../types';
 import { api } from '../lib/api';
 import { navigate } from '../lib/router';
+import { flood } from '../lib/flood';
 import { forget } from '../lib/recent';
 import { isDiagram, typeMeta } from '../lib/uml';
-import { ICONS, TypeIcon } from './TypeIcon';
+import { preloadEditor } from '../pages/AssetPage';
+import { ICONS } from './TypeIcon';
 import type { Toast } from './Toasts';
 
 const ago = (t: number) => {
@@ -19,7 +21,7 @@ const ago = (t: number) => {
 function Preview({ p }: { p: ProjectSummary }) {
   if (!isDiagram(p.type)) {
     const Icon = ICONS[p.type];
-    return <div className="flex h-full items-center justify-center"><Icon size={56} strokeWidth={1.2} color={typeMeta(p.type).color} opacity={0.7} /></div>;
+    return <div className="flex h-full items-center justify-center"><Icon size={60} strokeWidth={1.4} color={typeMeta(p.type).color} /></div>;
   }
   const color = typeMeta(p.type).color;
   if (p.preview.length === 0) return <div className="flex h-full items-center justify-center text-xs text-slate-600">Empty diagram</div>;
@@ -52,24 +54,27 @@ export function FileCard({ p, push, onGone }: { p: ProjectSummary; push: (text: 
   };
   return (
     <div
-      onClick={() => navigate(`/d/${p.id}`)}
-      className="group relative animate-fade-in cursor-pointer overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850/80 transition duration-200 hover:-translate-y-0.5 hover:border-violet-500/40 hover:shadow-[0_20px_50px_-20px_rgba(139,92,246,.45)]"
+      role="link" tabIndex={0} aria-label={`Open ${p.name}`}
+      onPointerEnter={() => preloadEditor(p.type)}
+      onClick={(e) => { const clear = flood(meta.color, e, e.currentTarget); navigate(`/d/${p.id}`); setTimeout(clear, 300); }}
+      onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) e.currentTarget.click(); }}
+      className="group relative cursor-pointer overflow-hidden rounded-3xl bg-ink-850 transition-shadow duration-200 hover:shadow-[0_0_0_3px_var(--c)]"
+      style={{ '--c': meta.color } as CSSProperties}
     >
-      <div className="h-36 border-b border-white/[0.05] bg-[radial-gradient(circle_at_1px_1px,#1f2333_1px,transparent_0)] bg-[length:16px_16px] p-4">
-        <Preview p={p} />
+      <div className="h-32 overflow-hidden bg-[color-mix(in_oklab,var(--c)_16%,var(--color-ink-850))] p-4">
+        <div className="h-full transition-transform duration-300 ease-[cubic-bezier(0.3,1.4,0.5,1)] group-hover:scale-110"><Preview p={p} /></div>
       </div>
       <div className="p-4">
         <div className="flex items-start gap-3">
-          <TypeIcon type={p.type} size={16} />
           <div className="min-w-0 flex-1">
-            <div className="truncate font-medium text-white">{p.name}</div>
-            <div className="text-[12px]" style={{ color: meta.color }}>{meta.label}</div>
+            <div className="truncate font-semibold text-fg">{p.name}</div>
+            <div className="text-[13px] text-slate-400">{meta.label}</div>
           </div>
-          {theirs && <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-slate-400">Shared</span>}
-          {p.sample && <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-slate-400">Sample</span>}
+          {theirs && <span className="rounded-full border border-fg/10 px-2 py-0.5 text-[11px] text-slate-400">Shared</span>}
+          {p.sample && <span className="rounded-full border border-fg/10 px-2 py-0.5 text-[11px] text-slate-400">Sample</span>}
           {!p.sample && <button
             onClick={(e) => { e.stopPropagation(); if (confirm) remove(); else { setConfirm(true); setTimeout(() => setConfirm(false), 2500); } }}
-            className={`rounded-lg p-1.5 text-xs transition ${confirm ? 'bg-rose-500/15 px-2 text-rose-300' : 'text-slate-500 opacity-0 hover:bg-white/5 hover:text-rose-400 group-hover:opacity-100'}`}
+            className={`rounded-lg p-1.5 text-xs transition ${confirm ? 'bg-rose-500/15 px-2 text-rose-300' : 'text-slate-500 opacity-0 hover:bg-fg/5 hover:text-rose-400 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100'}`}
             title={theirs ? 'Remove from your list' : 'Delete'}
           >
             {confirm ? (theirs ? 'Remove?' : 'Delete?') : theirs ? <X size={15} /> : <Trash2 size={15} />}

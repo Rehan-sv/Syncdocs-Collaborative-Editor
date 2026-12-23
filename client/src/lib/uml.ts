@@ -10,21 +10,21 @@ export interface ElementDef {
 }
 
 export const DIAGRAM_TYPES: { type: DiagramType; label: string; blurb: string; color: string }[] = [
-  { type: 'class', label: 'Class Diagram', blurb: 'Classes, interfaces & relationships', color: '#a78bfa' },
-  { type: 'usecase', label: 'Use Case Diagram', blurb: 'Actors, use cases & system scope', color: '#22d3ee' },
-  { type: 'sequence', label: 'Sequence Diagram', blurb: 'Lifelines & messages over time', color: '#f472b6' },
-  { type: 'activity', label: 'Activity Diagram', blurb: 'Actions, decisions & flows', color: '#34d399' },
-  { type: 'er', label: 'ER Diagram', blurb: 'Database tables, keys & cardinality', color: '#fbbf24' },
-  { type: 'flowchart', label: 'Flowchart', blurb: 'Processes, decisions & data', color: '#fb923c' },
+  { type: 'class', label: 'Class Diagram', blurb: 'Classes, interfaces & relationships', color: '#8259f0' },
+  { type: 'usecase', label: 'Use Case Diagram', blurb: 'Actors, use cases & system scope', color: '#0aa5bd' },
+  { type: 'sequence', label: 'Sequence Diagram', blurb: 'Lifelines & messages over time', color: '#e5488f' },
+  { type: 'activity', label: 'Activity Diagram', blurb: 'Actions, decisions & flows', color: '#0fa573' },
+  { type: 'er', label: 'ER Diagram', blurb: 'Database tables, keys & cardinality', color: '#dd9a00' },
+  { type: 'flowchart', label: 'Flowchart', blurb: 'Processes, decisions & data', color: '#ee6c2b' },
 ];
 
 /** Everything that is not a canvas diagram. `noun` is used for default names. */
 export const DOC_TYPES: { type: DocType; label: string; noun: string; blurb: string; color: string }[] = [
-  { type: 'document', label: 'Document', noun: 'document', blurb: 'Notes, reports, proposals', color: '#60a5fa' },
-  { type: 'spreadsheet', label: 'Spreadsheet', noun: 'spreadsheet', blurb: 'Tables, budgets, trackers', color: '#34d399' },
-  { type: 'presentation', label: 'Presentation', noun: 'presentation', blurb: 'Slides and pitches', color: '#fb923c' },
-  { type: 'code', label: 'Code Editor', noun: 'code file', blurb: 'Collaborative coding', color: '#a78bfa' },
-  { type: 'whiteboard', label: 'Whiteboard', noun: 'whiteboard', blurb: 'Brainstorming and ideas', color: '#38bdf8' },
+  { type: 'document', label: 'Document', noun: 'document', blurb: 'Notes, reports, proposals', color: '#4468ff' },
+  { type: 'spreadsheet', label: 'Spreadsheet', noun: 'spreadsheet', blurb: 'Tables, budgets, trackers', color: '#0fa573' },
+  { type: 'presentation', label: 'Presentation', noun: 'presentation', blurb: 'Slides and pitches', color: '#ee6c2b' },
+  { type: 'code', label: 'Code Editor', noun: 'code file', blurb: 'Collaborative coding', color: '#8259f0' },
+  { type: 'whiteboard', label: 'Whiteboard', noun: 'whiteboard', blurb: 'Brainstorming and ideas', color: '#e0a100' },
 ];
 
 export const isDiagram = (t: AssetType): t is DiagramType => DIAGRAM_TYPES.some((d) => d.type === t);

@@ -1,15 +1,13 @@
-export function Logo({ size = 28, withText }: { size?: number; withText?: boolean }) {
+/** Two cursors that meet: one page, more than one person. */
+export function Logo({ size = 30, withText }: { size?: number; withText?: boolean }) {
   return (
-    <span className="flex items-center gap-2">
-      <svg width={size} height={size} viewBox="0 0 32 32">
-        <defs>
-          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#22d3ee" /></linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="9" fill="url(#lg)" />
-        <path d="M8 9h16v5H8zM8 19h6v5H8zM18 19h6v5h-6z" fill="white" opacity=".95" />
-        <path d="M11 14v5M21 14v5" stroke="white" strokeWidth="1.6" />
+    <span className="logo flex items-center gap-2">
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+        <rect width="32" height="32" rx="10" fill="#2743e6" />
+        <path className="logo-a" d="M7 6v13l3.7-3.2 2.5 5.7 2.6-1.1-2.5-5.6H18z" fill="#fff" />
+        <path className="logo-b" d="M25 26V13l-3.7 3.2-2.5-5.7-2.6 1.1 2.5 5.6H14z" fill="#ffc21a" />
       </svg>
-      {withText && <span className="text-[15px] font-semibold tracking-tight text-white">Sync<span className="text-violet-400">Docs</span></span>}
+      {withText && <span className="font-display text-[21px] font-bold tracking-tight text-fg">SyncDocs</span>}
     </span>
   );
 }

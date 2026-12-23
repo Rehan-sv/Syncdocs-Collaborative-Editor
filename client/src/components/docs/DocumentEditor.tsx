@@ -109,7 +109,7 @@ export default function DocumentEditor({ doc, awareness, name, identity, exportR
         <span className="ml-auto text-[12px] text-slate-500">{s.words} {s.words === 1 ? 'word' : 'words'}</span>
       </Toolbar>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-8" onClick={(e) => { if (e.target === e.currentTarget) editor.commands.focus('end'); }}>
-        <EditorContent editor={editor} className="mx-auto max-w-3xl rounded-2xl border border-white/[0.07] bg-ink-850/80" />
+        <EditorContent editor={editor} className="mx-auto max-w-3xl rounded-3xl bg-ink-850" />
       </div>
     </>
   );

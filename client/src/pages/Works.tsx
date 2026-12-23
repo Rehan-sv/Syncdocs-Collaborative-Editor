@@ -8,6 +8,7 @@ import { AuthModal } from '../components/AuthModal';
 import { FileCard } from '../components/FileCard';
 import { Header } from '../components/Header';
 import { primaryClass } from '../components/Modal';
+import { Segments } from '../components/Segments';
 import { Toasts, useToasts } from '../components/Toasts';
 
 /** Everything that belongs to the signed-in account. */
@@ -33,28 +34,24 @@ export default function Works() {
   const shown = (tab === 'mine' ? mine : opened).filter((f) => f.name.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <div className="min-h-full bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(139,92,246,0.18),transparent)]">
+    <div className="min-h-full">
       <Header push={push} />
       <main className="mx-auto max-w-7xl px-6 pb-16 pt-8">
-        <button onClick={() => navigate('/')} className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-white"><ArrowLeft size={15} /> Workspace</button>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white">Your works</h1>
+        <button onClick={() => navigate('/')} className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-fg"><ArrowLeft size={15} /> Workspace</button>
+        <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight text-fg">Your works</h1>
         {!user ? (
           <div className="mt-16 flex flex-col items-center gap-4 text-center">
-            <FolderOpen size={44} strokeWidth={1.3} className="text-violet-300" />
+            <FolderOpen size={44} strokeWidth={1.3} className="text-brand-300" />
             <p className="text-slate-400">Sign in to see the files that belong to your account.</p>
             <button onClick={() => setSignIn(true)} className={primaryClass}>Sign in</button>
           </div>
         ) : (
           <>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <div className="flex gap-1 rounded-xl border border-white/[0.07] bg-ink-900/70 p-1">
-                {([['mine', `Created by you (${mine.length})`], ['opened', `Opened by you (${opened.length})`]] as const).map(([k, label]) => (
-                  <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k} className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition ${tab === k ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-slate-200'}`}>{label}</button>
-                ))}
-              </div>
+              <Segments label="Show" value={tab} onPick={setTab} options={[{ value: 'mine', label: `Created by you (${mine.length})` }, { value: 'opened', label: `Opened by you (${opened.length})` }]} />
               <div className="relative min-w-48 flex-1">
                 <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search your works" placeholder="Search your works..." className="w-full rounded-xl border border-white/[0.07] bg-ink-800 py-2.5 pl-10 pr-4 text-sm text-slate-200 outline-none focus:border-violet-500/50" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search your works" placeholder="Search your works..." className="w-full rounded-full border-2 border-ink-600 bg-ink-850 py-2 pl-10 pr-4 text-sm text-fg outline-none transition-colors focus:border-brand-500" />
               </div>
             </div>
             {err && <div className="mt-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">Cannot load your files right now. Retrying…</div>}

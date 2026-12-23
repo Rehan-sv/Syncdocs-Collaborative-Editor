@@ -40,7 +40,7 @@ export function AuthModal({ mode: first, onClose }: { mode: AuthMode; onClose: (
       </form>
       <p className="mt-5 text-center text-sm text-slate-400">
         {signup ? 'Already have an account?' : 'New to SyncDocs?'}{' '}
-        <button type="button" onClick={() => { setMode(signup ? 'signin' : 'signup'); setError(''); }} className="font-medium text-violet-300 hover:text-violet-200">{signup ? 'Sign in' : 'Create an account'}</button>
+        <button type="button" onClick={() => { setMode(signup ? 'signin' : 'signup'); setError(''); }} className="font-medium text-brand-300 hover:text-brand-200">{signup ? 'Sign in' : 'Create an account'}</button>
       </p>
     </Modal>
   );
