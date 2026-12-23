@@ -1,13 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import * as Y from 'yjs';
 import type { AssetType, DiagramEdge, DiagramNode, DocType, ElementPatch, Project } from './types.js';
-import { seedProjects } from './seed.js';
 import { db } from './db.js';
 
 /** Working copies of the diagrams in use. Changes are written to the database shortly after. */
 const projects = new Map<string, Project>();
-/** Public samples: never written to the database, so each server start restores them. */
-const sampleIds = new Set<string>();
 
 const DOC_TYPES: readonly string[] = ['document', 'spreadsheet', 'presentation', 'code', 'whiteboard'] satisfies DocType[];
 export const isDocType = (t: AssetType): t is DocType => DOC_TYPES.includes(t);
@@ -62,12 +59,6 @@ export function newId(len = 8): string {
 }
 
 export const store = {
-  samples(): Project[] {
-    return [...sampleIds].flatMap((id) => projects.get(id) ?? []);
-  },
-  isSample(id: string): boolean {
-    return sampleIds.has(id);
-  },
   /** The working copy, if this diagram has been loaded. */
   get(id: string): Project | undefined {
     return projects.get(id);
@@ -109,7 +100,7 @@ export const store = {
     return p;
   },
   async remove(id: string): Promise<boolean> {
-    if (sampleIds.has(id) || !(await this.load(id))) return false;
+    if (!(await this.load(id))) return false;
     projects.delete(id);
     docs.delete(id);
     dirty.delete(id);
@@ -118,7 +109,7 @@ export const store = {
   },
   touch(p: Project) {
     p.updatedAt = Date.now();
-    if (!db.enabled || sampleIds.has(p.id)) return;
+    if (!db.enabled) return;
     dirty.add(p.id);
     schedule();
   },
@@ -186,10 +177,4 @@ function applyPatch(n: DiagramNode, patch: ElementPatch) {
   if (patch.width !== undefined) n.width = patch.width;
   if (patch.height !== undefined) n.height = patch.height;
   if (patch.data) n.data = { ...n.data, ...patch.data };
-}
-
-for (const s of seedProjects()) {
-  const at = Date.now() - s.ageMinutes * 60_000;
-  sampleIds.add(s.id);
-  projects.set(s.id, { id: s.id, name: s.name, type: s.type, nodes: s.nodes, edges: s.edges, createdAt: at, updatedAt: at });
 }

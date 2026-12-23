@@ -31,7 +31,7 @@ The connection string contains your database password. Git ignores `.env`, so it
 
 ### Two-user demo
 
-1. Open a diagram from the dashboard (three samples are seeded).
+1. Create a diagram from the dashboard. A new account starts empty.
 2. Click **Share** and copy the link (or the room ID), then open it in a second tab or window.
    Each tab gets its own random name and colour, so they appear as two collaborators.
 3. Drag elements, connect them, rename things: the other tab updates live, with
@@ -65,7 +65,7 @@ minute. Diagrams stay in the database. Never commit the connection string.
 
 ## Features
 
-- **Dashboard:** the diagrams opened in this browser plus public samples, as cards with a mini preview, type filter, search, "online" count,
+- **Dashboard:** the diagrams opened in this browser, as cards with a mini preview, type filter, search, "online" count,
   create (pick a diagram type), delete, join by room ID or link.
 - **Diagram types:** ER (entities with crow's-foot relationships), flowchart (start/end, process,
   decision, input/output, database), class (class, interface, enum), use case (actor, use case, resizable
@@ -99,7 +99,6 @@ server/src/
   auth.ts       Accounts, passwords and sessions
   files.ts      Which account created or opened each file
   setup-db.ts   `npm run db:setup`: tests a connection string and writes .env
-  seed.ts       Sample diagrams
   types.ts
 client/src/
   pages/Dashboard.tsx         Project list
@@ -141,8 +140,8 @@ whiteboard shapes are each last write wins.
 | ------ | ------------------- | ---------------------------- |
 | POST   | /api/projects       | Create `{ name, type }`      |
 | GET    | /api/projects/:id   | Full project (nodes + edges) |
-| DELETE | /api/projects/:id   | Delete project (not samples) |
-| POST   | /api/projects/lookup | Summaries for `{ ids }`, plus the samples |
+| DELETE | /api/projects/:id   | Delete project |
+| POST   | /api/projects/lookup | Summaries for `{ ids }` |
 | GET    | /api/me/files       | The signed-in account's files |
 | POST   | /api/auth/signup, /api/auth/signin, /api/auth/signout | Account sessions |
 
@@ -153,7 +152,6 @@ whiteboard shapes are each last write wins.
 - Files opened without an account are remembered per browser, so keep the link to open one elsewhere.
 - There is no "forgot password" yet, because that needs an email service.
 - Java and C/C++ code is sent to godbolt.org to run, so it should not contain private data.
-- Anyone can edit the sample diagrams; they reset whenever the server restarts.
 - Runs as a single server process.
 - Run only one server per database. Two servers would overwrite each other's edits to the same file.
 - Diagrams have no undo/redo, and conflicts in them resolve as last write wins.

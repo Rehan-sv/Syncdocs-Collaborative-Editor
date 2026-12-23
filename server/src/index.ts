@@ -31,7 +31,6 @@ const summarize = (p: Project, owner?: string, user?: User | null): ProjectSumma
   nodeCount: p.nodes.length,
   edgeCount: p.edges.length,
   online: onlineCount(p.id),
-  sample: store.isSample(p.id),
   preview: p.nodes.slice(0, 40).map((n) => ({ x: n.position.x, y: n.position.y, w: n.width ?? 160, h: n.height ?? 80 })),
 });
 
@@ -40,7 +39,7 @@ app.use('/api/auth', auth);
 
 /** The given files that still exist, newest first. */
 async function summaries(ids: string[], user: User | null): Promise<ProjectSummary[]> {
-  const own = await Promise.all([...new Set(ids)].filter((id) => !store.isSample(id)).map((id) => store.load(id)));
+  const own = await Promise.all([...new Set(ids)].map((id) => store.load(id)));
   const found = own.filter((p) => p !== undefined).sort((a, b) => b.updatedAt - a.updatedAt);
   const owners = await files.owners(found.map((p) => p.id));
   return found.map((p) => summarize(p, owners.get(p.id), user));
@@ -55,7 +54,7 @@ app.get('/api/me/files', async (req, res) => {
 app.post('/api/me/files/:id', async (req, res) => {
   const user = await currentUser(req);
   if (!user) { res.status(401).json({ error: 'Sign in first' }); return; }
-  if (!store.isSample(req.params.id) && await store.load(req.params.id)) await files.opened(user.id, req.params.id);
+  if (await store.load(req.params.id)) await files.opened(user.id, req.params.id);
   res.status(204).end();
 });
 app.delete('/api/me/files/:id', async (req, res) => {
@@ -68,17 +67,16 @@ app.post('/api/me/claim', async (req, res) => {
   const user = await currentUser(req);
   if (!user) { res.status(401).json({ error: 'Sign in first' }); return; }
   const ids: string[] = Array.isArray(req.body?.ids) ? req.body.ids.filter((x: unknown) => typeof x === 'string').slice(0, 200) : [];
-  for (const id of new Set(ids)) if (!store.isSample(id) && await store.load(id)) await files.own(user.id, id);
+  for (const id of new Set(ids)) if (await store.load(id)) await files.own(user.id, id);
   res.status(204).end();
 });
 
-// Diagrams are private to whoever has their ID, so the list holds only the public
-// samples plus the IDs the caller already knows. There is no way to list everything.
+// Diagrams are private to whoever has their ID, so the list holds only
+// the IDs the caller already knows. There is no way to list everything.
 app.post('/api/projects/lookup', async (req, res) => {
   const ids: string[] = Array.isArray(req.body?.ids) ? req.body.ids.filter((x: unknown) => typeof x === 'string').slice(0, 200) : [];
   const user = await currentUser(req);
-  const found = await summaries(user ? [...ids, ...await files.of(user.id)] : ids, user);
-  res.json([...found, ...store.samples().map((p) => summarize(p))]);
+  res.json(await summaries(user ? [...ids, ...await files.of(user.id)] : ids, user));
 });
 
 app.post('/api/projects', async (req, res) => {
@@ -99,7 +97,6 @@ app.get('/api/projects/:id', async (req, res) => {
 });
 
 app.delete('/api/projects/:id', async (req, res) => {
-  if (store.isSample(req.params.id)) { res.status(403).json({ error: 'Sample diagrams cannot be deleted' }); return; }
   const owner = (await files.owners([req.params.id])).get(req.params.id);
   if (owner && owner !== (await currentUser(req))?.id) { res.status(403).json({ error: 'Only the person who created this file can delete it' }); return; }
   const ok = await store.remove(req.params.id);

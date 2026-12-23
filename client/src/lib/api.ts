@@ -27,7 +27,7 @@ export const api = {
   opened: (id: string) => req<void>(file(id), json('POST')),
   unlist: (id: string) => req<void>(file(id), json('DELETE')),
   claim: (ids: string[]) => req<void>('/api/me/claim', json('POST', { ids })),
-  /** Diagrams opened in this browser, then the public samples. */
+  /** Files opened in this browser, plus the signed-in account's. */
   list: () => req<ProjectSummary[]>('/api/projects/lookup', { method: 'POST', body: JSON.stringify({ ids: recentIds() }) }),
   get: (id: string) => req<Project>(`/api/projects/${encodeURIComponent(id)}`),
   create: (name: string, type: AssetType) => req<Project>('/api/projects', { method: 'POST', body: JSON.stringify({ name, type }) }),

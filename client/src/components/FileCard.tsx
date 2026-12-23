@@ -71,14 +71,13 @@ export function FileCard({ p, push, onGone }: { p: ProjectSummary; push: (text: 
             <div className="text-[13px] text-slate-400">{meta.label}</div>
           </div>
           {theirs && <span className="rounded-full border border-fg/10 px-2 py-0.5 text-[11px] text-slate-400">Shared</span>}
-          {p.sample && <span className="rounded-full border border-fg/10 px-2 py-0.5 text-[11px] text-slate-400">Sample</span>}
-          {!p.sample && <button
+          <button
             onClick={(e) => { e.stopPropagation(); if (confirm) remove(); else { setConfirm(true); setTimeout(() => setConfirm(false), 2500); } }}
             className={`rounded-lg p-1.5 text-xs transition ${confirm ? 'bg-rose-500/15 px-2 text-rose-300' : 'text-slate-500 opacity-0 hover:bg-fg/5 hover:text-rose-400 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100'}`}
             title={theirs ? 'Remove from your list' : 'Delete'}
           >
             {confirm ? (theirs ? 'Remove?' : 'Delete?') : theirs ? <X size={15} /> : <Trash2 size={15} />}
-          </button>}
+          </button>
         </div>
         <div className="mt-3 flex items-center gap-3 text-[12px] text-slate-500">
           <span className="flex items-center gap-1"><Clock size={12} /> {ago(p.updatedAt)}</span>

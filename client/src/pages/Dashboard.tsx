@@ -9,6 +9,7 @@ import { DOC_TYPES, isDiagram } from '../lib/uml';
 import { flood } from '../lib/flood';
 import { CreateTile, TILE_COLOR } from '../components/CreateTile';
 import { FileCard } from '../components/FileCard';
+import { GettingStarted } from '../components/GettingStarted';
 import { Header } from '../components/Header';
 import { NewDiagramModal } from '../components/NewDiagramModal';
 import { Segments } from '../components/Segments';
@@ -49,6 +50,9 @@ export default function Dashboard() {
   useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load(); }, 5000); return () => clearInterval(t); }, [load, user?.id]);
 
   const shown = useMemo(() => (projects ?? []).filter((p) => (filter === 'all' || (filter === 'diagram' ? isDiagram(p.type) : p.type === filter)) && p.name.toLowerCase().includes(q.toLowerCase())), [projects, filter, q]);
+
+  /** Nothing made or opened yet: a new account, or a new browser. */
+  const isNew = projects?.length === 0;
 
   const create = async (name: string, type: AssetType) => {
     const p = await api.create(name, type);
@@ -96,12 +100,12 @@ export default function Dashboard() {
 
         <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-4">
           <h2 className="font-display text-3xl font-bold tracking-tight text-fg">Your files</h2>
-          <div className="relative w-full sm:ml-auto sm:w-72">
+          {!isNew && <div className="relative w-full sm:ml-auto sm:w-72">
             <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
             <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search your files" placeholder="Search your files" className="w-full rounded-full border-2 border-ink-600 bg-ink-850 py-2 pl-11 pr-4 text-sm text-fg outline-none transition-colors placeholder:text-slate-500 focus:border-brand-500" />
-          </div>
+          </div>}
         </div>
-        <div className="mt-4 flex"><Segments label="Show" options={FILTERS} value={filter} onPick={setFilter} /></div>
+        {!isNew && <div className="mt-4 flex"><Segments label="Show" options={FILTERS} value={filter} onPick={setFilter} /></div>}
 
         {err && <div role="alert" className="mt-6 rounded-2xl bg-rose-500/10 px-4 py-3 text-sm text-rose-200">{err}</div>}
 
@@ -109,7 +113,8 @@ export default function Dashboard() {
           {projects === null && !err && Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-[226px] animate-pulse rounded-3xl bg-ink-700/60" />)}
           {shown.map((p) => <FileCard key={p.id} p={p} push={push} onGone={load} />)}
         </div>
-        {projects && shown.length === 0 && <p className="mt-10 text-center text-slate-400">{q ? `No files match “${q}”.` : 'No files here yet. Pick something above to start one.'}</p>}
+        {isNew && <GettingStarted signedIn={user !== null} />}
+        {projects && !isNew && shown.length === 0 && <p className="mt-10 text-center text-slate-400">{q ? `No files match “${q}”.` : 'No files of this type yet.'}</p>}
 
         <p className="mt-14 text-sm text-slate-400">Only people with a file’s link can open it. Open one in two tabs to see live editing for yourself.</p>
       </main>

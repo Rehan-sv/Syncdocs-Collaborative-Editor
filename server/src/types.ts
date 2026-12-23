@@ -46,7 +46,6 @@ export interface ProjectSummary {
   nodeCount: number;
   edgeCount: number;
   online: number;
-  sample: boolean;
   /** Created by the signed-in account. */
   mine: boolean;
   /** Belongs to some account, so only that account can delete it. */
