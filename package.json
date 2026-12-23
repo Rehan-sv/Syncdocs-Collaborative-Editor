@@ -1,0 +1,19 @@
+{
+  "name": "syncdocs-uml",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SyncDocs – Collaborative UML Diagram Maker (prototype)",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "postinstall": "cd server && npm install && cd ../client && npm install",
+    "dev": "concurrently -n server,client -c magenta,cyan \"cd server && npm run dev\" \"cd client && npm run dev\"",
+    "db:setup": "cd server && npm run db:setup",
+    "build": "cd client && npm run build",
+    "start": "cd server && npm start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

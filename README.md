@@ -4,7 +4,37 @@
 
 **SyncDocs** is a real-time collaborative workspace that brings document creation, diagramming, software modelling and brainstorming into one platform.
 
-It enables teams to create, edit and manage documents, flowcharts, UML diagrams and whiteboards while collaborating in real time. Completed work can also be shared securely with clients through read-only access.
+It enables teams to create, edit and manage documents, flowcharts, UML diagrams and whiteboards while collaborating in real time. Read-only sharing with clients is planned.
+
+## Available Now
+
+![UML editor](docs/editor-tab-a.png)
+
+Every file type below is edited in real time with live cursors, and opens from one workspace page.
+
+| Type | What it does |
+|---|---|
+| Document | Rich text, checklists, tables, links; downloads as HTML |
+| Spreadsheet | Formulas, number formats, CSV import and export |
+| Presentation | Slides with text, shapes, arrows and pictures, layouts, themes, transitions, speaker notes with a presenter view, full-screen presenting, PowerPoint download, print to PDF |
+| Code Editor | Syntax highlighting for 10 languages, with a Run button. JavaScript, TypeScript, Python and SQL run in a sandbox in the browser. Java and C/C++ are sent to Compiler Explorer (godbolt.org). HTML, CSS and Markdown get a preview, JSON is checked |
+| Diagrams | UML (class, use case, sequence, activity), ER diagrams and flowcharts |
+| Whiteboard | Pen, shapes, arrows, text and sticky notes; downloads as SVG |
+
+You can use it without an account. Signing up adds:
+
+- **Your works:** the files you created and the files you opened from others, on any device.
+- **Ownership:** only you can delete the files you created.
+- **Account settings:** name, colour and password.
+
+When you leave a file you changed, SyncDocs asks whether to keep your changes. Anyone with a file's link can open and edit it.
+
+```bash
+npm install
+npm run dev      # then open http://localhost:5173
+```
+
+See the [guide](docs/uml-editor.md) for the diagram editor's features, how it works and how to put it online.
 
 ## Core Concept
 
@@ -22,23 +52,24 @@ It enables teams to create, edit and manage documents, flowcharts, UML diagrams 
 - **Collaborative Whiteboard:** Drawing, mind maps and brainstorming.
 - **Workspace Management:** Organize projects and assets in one place.
 - **Real-Time Collaboration:** Live editing, cursors and synchronization.
-- **Client Sharing:** Secure read-only access to completed work.
-- **Version History:** Track and restore previous versions.
+- **Client Sharing (planned):** Secure read-only access to completed work.
+- **Version History (planned):** Track and restore previous versions.
 
 ## Technology Stack
 
 | Component | Technologies |
 |---|---|
-| Frontend | React, TypeScript, Tailwind CSS |
+| Frontend | React, TypeScript, Tailwind CSS, Vite |
 | Document Editor | Tiptap |
+| Code Editor | CodeMirror, Pyodide, sql.js, Compiler Explorer |
 | Diagram Editor | React Flow |
-| Collaboration | Yjs, Hocuspocus, WebSockets |
+| Collaboration | Socket.IO, Yjs |
 | Backend | Node.js, Express.js |
-| Database | PostgreSQL, Prisma |
-| Authentication | JWT |
-| Deployment | Vercel, Render |
+| Database | PostgreSQL (Neon) |
+| Authentication | Email and password, with secure session cookies |
+| Deployment | Render |
 
-## Access Control
+## Access Control (Planned)
 
 | Role | Permissions |
 |---|---|
@@ -73,9 +104,9 @@ Developed by a team of three members:
 
 ## Development Status
 
-**Currently in Planning and Initial Development.**
+**Working prototype, in active development.**
 
-Features will be implemented and documented progressively.
+The features under "Available Now" work today. Items marked as planned are still to be built.
 
 ---
 
