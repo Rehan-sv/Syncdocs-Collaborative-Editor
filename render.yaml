@@ -1,0 +1,15 @@
+# Render Blueprint: one free web service that serves the app, the API and the live connections.
+services:
+  - type: web
+    name: syncdocs
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: cd server && exec node --import tsx src/index.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Postgres connection string (for example from Neon). Render asks for it on first deploy.
+      - key: DATABASE_URL
+        sync: false

@@ -6,6 +6,19 @@
 
 It enables teams to create, edit and manage documents, flowcharts, UML diagrams and whiteboards while collaborating in real time. Completed work can also be shared securely with clients through read-only access.
 
+## Available Now: UML Editor
+
+![UML editor](docs/editor-tab-a.png)
+
+The first working part of SyncDocs is a real-time UML editor for class, use-case, sequence and activity diagrams.
+
+```bash
+npm install
+npm run dev      # then open http://localhost:5173
+```
+
+See the [UML editor guide](docs/uml-editor.md) for features, how it works and how to put it online.
+
 ## Core Concept
 
 **Workspace → Projects → Assets**
