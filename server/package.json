@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "node --import tsx src/index.ts",
+    "db:setup": "node --import tsx src/setup-db.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

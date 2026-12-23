@@ -1,11 +1,18 @@
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import type { Project } from './types.js';
+
+/** Local settings. Real environment variables, such as the ones a host sets, win over this file. */
+export const envFile = fileURLToPath(new URL('../../.env', import.meta.url));
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 
 /**
  * Optional Postgres persistence. With DATABASE_URL set, every diagram is one JSONB row;
  * without it, diagrams live in memory only (handy for local development).
  */
-const url = process.env.DATABASE_URL?.trim();
+// `require` already checks the server's certificate in this driver; `verify-full` says so without a startup warning.
+const url = process.env.DATABASE_URL?.trim().replace('sslmode=require', 'sslmode=verify-full');
 const pool = url ? new pg.Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 15_000 }) : null;
 
 // Serverless databases drop idle connections; without a listener that would crash the process.
@@ -29,5 +36,12 @@ export const db = {
   },
   async remove(id: string) {
     await pool?.query('DELETE FROM diagrams WHERE id = $1', [id]);
+  },
+  async count(): Promise<number> {
+    const res = await pool?.query<{ n: number }>('SELECT count(*)::int AS n FROM diagrams');
+    return res?.rows[0]?.n ?? 0;
+  },
+  async close() {
+    await pool?.end();
   },
 };

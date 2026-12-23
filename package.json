@@ -9,6 +9,7 @@
   "scripts": {
     "postinstall": "npm install --prefix server && npm install --prefix client",
     "dev": "concurrently -n server,client -c magenta,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "db:setup": "npm run db:setup --prefix server",
     "build": "npm run build --prefix client",
     "start": "npm start --prefix server"
   },

@@ -74,7 +74,13 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 registerRealtime(io);
 
-await db.init();
+try {
+  await db.init();
+} catch (err) {
+  console.error('Could not connect to the database:', (err as Error).message);
+  console.error('Check DATABASE_URL, or run "npm run db:setup" to enter it again.');
+  process.exit(1);
+}
 server.listen(PORT, () => {
   console.log(`SyncDocs server listening on http://localhost:${PORT} (${db.enabled ? 'saving to the database' : 'in-memory storage'})`);
 });

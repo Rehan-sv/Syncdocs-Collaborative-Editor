@@ -19,6 +19,16 @@ npm run dev      # server on :3001, web app on :5173
 
 Open <http://localhost:5173>.
 
+### Save diagrams in Postgres (Neon)
+
+Without a database, diagrams disappear when the server stops. To keep them:
+
+1. In the [Neon console](https://console.neon.tech), open your project, click **Connect** and copy the connection string.
+2. Run `npm run db:setup` and paste it. This tests the connection, creates the table and writes a `.env` file.
+3. Run `npm run dev` as usual. The server log says `saving to the database`.
+
+The connection string contains your database password. Git ignores `.env`, so it stays on your computer.
+
 ### Two-user demo
 
 1. Open a diagram from the dashboard (three samples are seeded).
@@ -84,6 +94,7 @@ server/src/
   realtime.ts   Socket.IO rooms, presence, cursors, element mutations
   store.ts      Working copies of diagrams, mutation helpers, delayed saving
   db.ts         Postgres storage (used when DATABASE_URL is set)
+  setup-db.ts   `npm run db:setup`: tests a connection string and writes .env
   seed.ts       Sample diagrams
   types.ts
 client/src/
