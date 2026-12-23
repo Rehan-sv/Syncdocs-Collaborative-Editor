@@ -4,6 +4,7 @@ services:
     name: syncdocs
     runtime: node
     plan: free
+    region: singapore # keep the database in the same region
     buildCommand: npm ci --include=dev && npm run build
     startCommand: cd server && exec node --import tsx src/index.ts
     healthCheckPath: /api/health
