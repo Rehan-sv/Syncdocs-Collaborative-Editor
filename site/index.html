@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncDocs: draw UML diagrams and flowcharts together</title>
+<meta name="description" content="A collaborative workspace where a whole team can work on UML diagrams, flowcharts and ER diagrams together, live.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232743e6'/><path d='M7 6v13l3.7-3.2 2.5 5.7 2.6-1.1-2.5-5.6H18z' fill='white'/><path d='M25 26V13l-3.7 3.2-2.5-5.7-2.6 1.1 2.5 5.6H14z' fill='%23ffc21a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Onest:wght@400;600&display=swap">
+<style>
+:root { --page: #edf0fc; --card: #fff; --text: #1a1a4b; --soft: #41437a; --line: #c5cdee; --blue: #2743e6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.6 Onest, system-ui, sans-serif; }
+main, header, footer { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header { display: flex; align-items: center; gap: 10px; padding-top: 24px; font: 700 22px Gabarito, sans-serif; }
+h1, h2, h3 { font-family: Gabarito, system-ui, sans-serif; letter-spacing: -.02em; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6.4vw, 4.6rem); font-weight: 800; max-width: 15ch; margin-top: 56px; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.5rem); margin-top: 88px; }
+p { color: var(--soft); max-width: 62ch; margin: 18px 0 0; }
+a { color: var(--blue); }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.button { display: inline-block; margin-top: 28px; padding: 12px 26px; border-radius: 99px; background: var(--text); color: #fff; font-weight: 600; text-decoration: none; }
+.button:hover { background: var(--blue); }
+img { display: block; width: 100%; height: auto; border-radius: 20px; border: 2px solid var(--line); background: var(--card); }
+.demo { margin: 48px 0 0; }
+figure { margin: 0; }
+figcaption { margin-top: 12px; color: var(--soft); font-size: 15px; }
+figcaption b { display: block; color: var(--text); font: 700 20px Gabarito, sans-serif; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 36px 28px; margin-top: 32px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 32px 0; }
+.tiles div { border-radius: 24px; padding: 24px; color: #fff; background: var(--c); }
+.tiles p { color: inherit; margin-top: 8px; font-size: 15px; line-height: 1.45; }
+.tiles .dark { color: var(--text); }
+footer { padding-top: 72px; padding-bottom: 48px; }
+</style>
+</head>
+<body>
+<header>
+  <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2743e6"/><path d="M7 6v13l3.7-3.2 2.5 5.7 2.6-1.1-2.5-5.6H18z" fill="#fff"/><path d="M25 26V13l-3.7 3.2-2.5-5.7-2.6 1.1 2.5 5.6H14z" fill="#ffc21a"/></svg>
+  SyncDocs
+</header>
+<main>
+  <h1>Draw diagrams together, live.</h1>
+  <p>SyncDocs is a collaborative workspace where a whole team can work on UML diagrams, flowcharts and ER diagrams. Share a link, and everyone edits the same canvas at the same time.</p>
+  <a class="button" href="https://github.com/Rehan-sv/Syncdocs-Collaborative-Editor">View on GitHub</a>
+  <figure class="demo">
+    <img src="demo.gif" width="992" height="560" alt="Maya and Leo add a class, connect it and rename a method in the same class diagram while Sam watches">
+    <figcaption>Maya and Leo edit one class diagram while Sam watches.</figcaption>
+  </figure>
+
+  <h2>Six kinds of diagram</h2>
+  <p>Class, use case, sequence and activity diagrams for UML, plus flowcharts and ER diagrams. You can use any shape in any diagram.</p>
+  <div class="shots">
+    <figure><img loading="lazy" src="flowchart.png" width="1600" height="900" alt="An order flowchart from start to end"><figcaption><b>Flowchart</b>Steps, decisions, input and output, databases</figcaption></figure>
+    <figure><img loading="lazy" src="usecase.png" width="1600" height="900" alt="Use cases of an online store with two actors"><figcaption><b>Use case</b>Actors, goals and system boundaries</figcaption></figure>
+    <figure><img loading="lazy" src="er.png" width="1600" height="900" alt="Four related tables of a shop database"><figcaption><b>ER diagram</b>Tables, keys and how they relate</figcaption></figure>
+    <figure><img loading="lazy" src="sequence.png" width="1600" height="900" alt="Messages between four lifelines during checkout"><figcaption><b>Sequence</b>Messages and replies in order</figcaption></figure>
+  </div>
+
+  <h2>The rest of the project fits too</h2>
+  <p>These open from the same home page and are edited live in the same way.</p>
+  <div class="tiles">
+    <div style="--c:#2743e6"><h3>Document</h3><p>Rich text, checklists, tables</p></div>
+    <div style="--c:#00805a"><h3>Spreadsheet</h3><p>Formulas, CSV import and export</p></div>
+    <div style="--c:#cf420c"><h3>Presentation</h3><p>Themes, speaker notes, PowerPoint download</p></div>
+    <div style="--c:#6d35e6"><h3>Code editor</h3><p>10 languages, with a Run button</p></div>
+    <div class="dark" style="--c:#ffc21a"><h3>Whiteboard</h3><p>Pen, shapes, sticky notes</p></div>
+  </div>
+  <img loading="lazy" src="home.png" width="1600" height="1875" alt="The SyncDocs home page with tiles for each file type and a list of files">
+</main>
+<footer>
+  <p>Want your own copy? The <a href="https://github.com/Rehan-sv/Syncdocs-Collaborative-Editor#run-it-on-your-computer">README</a> shows how to run SyncDocs on your computer or put it online.</p>
+</footer>
+</body>
+</html>
