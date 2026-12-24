@@ -1,115 +1,100 @@
 # SyncDocs
 
-### One Workspace. Multiple Ways to Create.
+**A collaborative workspace where a whole team can work on UML diagrams, flowcharts and ER diagrams together, live.**
 
-**SyncDocs** is a real-time collaborative workspace that brings document creation, diagramming, software modelling and brainstorming into one platform.
+Open a diagram, share its link, and everyone edits the same canvas at the same time. You see each teammate's cursor, what they have selected, and every change as they make it. Documents, spreadsheets, presentations, code and whiteboards work the same way, so the whole project stays in one place.
 
-It enables teams to create, edit and manage documents, flowcharts, UML diagrams and whiteboards while collaborating in real time. Read-only sharing with clients is planned.
+![Maya and Leo editing a class diagram together while Sam watches](docs/demo.gif)
 
-## Available Now
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Rehan-sv/Syncdocs-Collaborative-Editor)
 
-![UML editor](docs/editor-tab-a.png)
+## Diagrams your team draws together
 
-Every file type below is edited in real time with live cursors, and opens from one workspace page.
+| Diagram | What you can draw |
+|---|---|
+| **Class** | Classes, interfaces and enums, with inheritance, realization, association, aggregation, composition and dependency |
+| **Use case** | Actors, use cases and system boundaries, with «include» and «extend» |
+| **Sequence** | Lifelines and actors, with messages and replies in order |
+| **Activity** | Actions, decisions, and parallel flows with fork and join |
+| **Flowchart** | Start and end, processes, decisions, input and output, databases |
+| **ER** | Tables with keys, and one-to-one, one-to-many and many-to-many relationships |
+
+| Flowchart | Use case |
+|---|---|
+| ![Order flowchart](docs/flowchart.png) | ![Online store use cases](docs/usecase.png) |
+| **ER diagram** | **Sequence** |
+| ![Shop database](docs/er.png) | ![Checkout sequence](docs/sequence.png) |
+
+**Made for working as a team**
+
+- **Live cursors and selections:** see who is here and what each person is working on.
+- **Instant changes:** adding, moving, connecting, renaming and deleting show up for everyone.
+- **Join with a link:** share a link or a room ID. No account is needed.
+- **Quick to draw:** drag shapes from the side panel, pull a line between two of them, and double-click any text to edit it.
+- **Mix diagram types:** use any shape in any diagram, and add notes anywhere.
+
+## Everything else in the workspace
+
+![The SyncDocs home page](docs/home.png)
 
 | Type | What it does |
 |---|---|
-| Document | Rich text, checklists, tables, links; downloads as HTML |
-| Spreadsheet | Formulas, number formats, CSV import and export |
-| Presentation | Slides with text, shapes, arrows and pictures, layouts, themes, transitions, speaker notes with a presenter view, full-screen presenting, PowerPoint download, print to PDF |
-| Code Editor | Syntax highlighting for 10 languages, with a Run button. JavaScript, TypeScript, Python and SQL run in a sandbox in the browser. Java and C/C++ are sent to Compiler Explorer (godbolt.org). HTML, CSS and Markdown get a preview, JSON is checked |
-| Diagrams | UML (class, use case, sequence, activity), ER diagrams and flowcharts |
-| Whiteboard | Pen, shapes, arrows, text and sticky notes; downloads as SVG |
+| **Document** | Rich text, checklists, tables and links. Downloads as HTML |
+| **Spreadsheet** | Formulas, number formats, CSV import and export |
+| **Presentation** | Text, shapes, arrows and pictures, with layouts, themes and transitions. Speaker notes with a presenter view, full-screen presenting, PowerPoint download, print to PDF |
+| **Code editor** | Highlighting for 10 languages and a Run button. JavaScript, TypeScript, Python and SQL run in the browser. Java and C/C++ are sent to Compiler Explorer (godbolt.org). HTML, CSS and Markdown get a preview, and JSON is checked |
+| **Whiteboard** | Pen, shapes, arrows, text and sticky notes. Downloads as SVG |
 
-You can use it without an account. Signing up adds:
+**With an account** you also get:
 
-- **Your works:** the files you created and the files you opened from others, on any device.
-- **Ownership:** only you can delete the files you created.
-- **Account settings:** name, colour and password.
+- **Your works:** the files you made and the files you opened from others, on any device.
+- **Ownership:** only you can delete the files you made while signed in.
+- **Settings:** your name, colour and password.
 
-When you leave a file you changed, SyncDocs asks whether to keep your changes. Anyone with a file's link can open and edit it.
+**Light and dark mode**
+
+![A class diagram in dark mode](docs/dark.png)
+
+Anyone who has a file's link can open and edit it, so share links only with people you trust.
+
+## Run it on your computer
+
+You need Node.js 22.12 or newer.
 
 ```bash
 npm install
 npm run dev      # then open http://localhost:5173
 ```
 
-See the [guide](docs/uml-editor.md) for the diagram editor's features, how it works and how to put it online.
+Files are kept in memory until you connect a database. To save files and turn on accounts, create a free [Neon](https://neon.com) Postgres database, then run:
 
-## Core Concept
+```bash
+npm run db:setup
+```
 
-**Workspace → Projects → Assets**
+## Put it online
 
-- **Workspace:** Shared environment for a team.
-- **Projects:** Collections of related work.
-- **Assets:** Documents, flowcharts, UML diagrams and whiteboards.
+SyncDocs needs a running server for live editing, so static hosts such as GitHub Pages cannot run it. The included `render.yaml` sets it up on [Render](https://render.com): click **Deploy to Render** above and paste your database connection string as `DATABASE_URL`.
 
-## Key Features
+The [guide](docs/uml-editor.md) covers hosting, the diagram editor and how it all works.
 
-- **Document Editor:** Rich-text editing with real-time collaboration.
-- **Flowchart Builder:** Interactive drag-and-drop flowchart creation.
-- **UML Editor:** Visual modelling with class, use-case, sequence and activity diagrams.
-- **Collaborative Whiteboard:** Drawing, mind maps and brainstorming.
-- **Workspace Management:** Organize projects and assets in one place.
-- **Real-Time Collaboration:** Live editing, cursors and synchronization.
-- **Client Sharing (planned):** Secure read-only access to completed work.
-- **Version History (planned):** Track and restore previous versions.
+## Built with
 
-## Technology Stack
-
-| Component | Technologies |
+| Part | Technologies |
 |---|---|
 | Frontend | React, TypeScript, Tailwind CSS, Vite |
-| Document Editor | Tiptap |
-| Code Editor | CodeMirror, Pyodide, sql.js, Compiler Explorer |
-| Diagram Editor | React Flow |
-| Collaboration | Socket.IO, Yjs |
-| Backend | Node.js, Express.js |
+| Diagrams | React Flow |
+| Documents and code | Tiptap, CodeMirror, Pyodide, sql.js |
+| Live collaboration | Socket.IO, Yjs |
+| Server | Node.js, Express |
 | Database | PostgreSQL (Neon) |
-| Authentication | Email and password, with secure session cookies |
-| Deployment | Render |
+| Accounts | Email and password, with secure session cookies |
 
-## Access Control (Planned)
+## Planned
 
-| Role | Permissions |
-|---|---|
-| OWNER | Create, edit, manage and share content |
-| VIEWER | View shared content without editing |
+- Read-only sharing, with owner and viewer roles
+- Version history
+- Projects that group related files
+- Diagrams generated from a written description
 
-## Team
-
-Developed by a team of three members:
-
-- **Member 1:** Frontend Development
-- **Member 2:** Backend Development and Database
-- **Member 3:** Diagram Editors and Real-Time Collaboration
-
-## Development Roadmap
-
-1. Project setup and database design.
-2. Authentication and workspace management.
-3. Document editor development.
-4. Flowchart and UML editor development.
-5. Real-time collaboration.
-6. Client sharing and version history.
-7. Whiteboard, testing and deployment.
-
-## Future Enhancements
-
-- AI-assisted document generation.
-- Natural-language-to-diagram generation.
-- AI-powered UML modelling.
-- Automatic diagram explanations.
-- Advanced export and integrations.
-
-## Development Status
-
-**Working prototype, in active development.**
-
-The features under "Available Now" work today. Items marked as planned are still to be built.
-
----
-
-### SyncDocs — Create, Visualize, Collaborate and Share.
-
-**One platform. Every idea.**
+SyncDocs is a working prototype in active development, built by a team of three.

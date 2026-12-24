@@ -1,6 +1,6 @@
 # SyncDocs guide
 
-![Editor](editor-tab-a.png)
+![Three people editing one class diagram](demo.gif)
 
 Real-time, multi-user UML editor. Open the same diagram in two browser tabs and every
 addition, move, edit, deletion, selection and cursor shows up in the other tab instantly.
